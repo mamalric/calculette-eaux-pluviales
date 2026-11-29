@@ -8,6 +8,7 @@
 - Contrôles avant envoi : ni le nom interdit ni les caractères bannis dans les fichiers, 30 tests passés (20 du moteur, 10 du pilotage par une IA).
 - Dépôt public `mamalric/calculette-eaux-pluviales` créé sur le compte `mamalric` (celui de l'Eau froide), premier commit sur `main`, branche `dev` au même point, GitHub Pages servi depuis `main` : https://mamalric.github.io/calculette-eaux-pluviales/.
 - Comme l'Eau froide publiée, le moteur et ses tests portent des valeurs relevées dans les tableaux du NF DTU 60.11 P3 (avec leur source), sans le texte de la norme.
+- Vérifié en ligne après la construction de GitHub Pages : page, `llms.txt`, `b27-outil.json`, image d'aperçu et favicons répondent ; l'exemple donne 28,50 l/s sans alerte, `B27.calculer` et `B27.note` répondent, aucune erreur dans la console.
 - Carte : sous-titre mis à jour, note de la tuile Hub B27 (carte à activer), régénérée sans alerte. Les tuiles restent en cours tant que Marius n'a pas essayé l'outil.
 - Reste à faire : essai et relecture par Marius, carte du Hub B27 à activer sur sa demande, mise en commun éventuelle du pilotage par une IA.
 
