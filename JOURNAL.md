@@ -2,6 +2,11 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29 (carte du Hub B27)
+- À la demande de Marius, la carte plomberie "Dimensionnement Eaux pluviales" du Hub B27 passe de "à venir" en bêta, comme les autres calculettes du jour, et ouvre https://mamalric.github.io/calculette-eaux-pluviales/ : accroche et traduction anglaise réécrites d'après l'outil livré, icône pluie et mots-clés inchangés, contrôle du catalogue passé. Commit `491d1b5` du dépôt `mamalric/b27-hub`, poussé sur `dev` et `main`, vérifié sur le catalogue en ligne.
+- Carte du parcours : tuile Hub B27 notée en bêta, régénérée sans alerte.
+- Reste à faire : essai et relecture par Marius ; retirer la bêta une fois l'outil confronté à une affaire déjà calculée.
+
 ## 2026-11-29 (publication)
 - Marius demande la publication.
 - Préparé au modèle de l'Eau froide : favicons (SVG, PNG 32, ICO, Apple 180) et image d'aperçu `apercu.jpg` 1200 x 630 (pictogramme pluie, rendus par Edge sans interface puis réduits par Pillow, script resté hors du projet), balises d'aperçu des liens dans `index.html`, adresse publique reportée dans `src/api_ia.js`, `llms.txt` et `b27-outil.json`, `README.md` court, `.nojekyll`, sauvegardes `*.bak` ignorées par git.
