@@ -237,8 +237,16 @@
     } catch (e) { /* hors de Node */ }
     return null;
   }
+  /* La copie d'une calculette est-elle celle de la copie maîtresse ? true, false, ou null quand la
+     maîtresse n'est pas sur le poste. Fins de ligne ignorées (git les convertit sous Windows). */
+  function copieAJour(cheminCopie) {
+    const m = copieMaitresse();
+    if (!m) return null;
+    const fs = require("fs"), lf = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+    return lf(m) === lf(cheminCopie);
+  }
 
-  const API = { CONVENTION, VERSION, copie, publie, actionsPage, brancherPage, serveurMCP, clientMCP, META_MCP, MCP_NOUVELLE, MCP_ANCIENNES, copieMaitresse };
+  const API = { CONVENTION, VERSION, copie, publie, actionsPage, brancherPage, serveurMCP, clientMCP, META_MCP, MCP_NOUVELLE, MCP_ANCIENNES, copieMaitresse, copieAJour };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.PILOTAGE_IA = API;
 })(typeof window !== "undefined" ? window : this);

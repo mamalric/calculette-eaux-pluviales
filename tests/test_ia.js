@@ -94,9 +94,9 @@ const OUTILS_PARTOUT = ["eaux_pluviales_catalogue", "eaux_pluviales_exemple", "e
     assert.strictEqual(c.intensite_ls_m2.metropole, 0.05);
   });
   await test("partie commune : copie identique à la copie maîtresse des outils B27", () => {
-    const m = C.copieMaitresse();
-    if (!m) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
-    assert.ok(fs.readFileSync(m).equals(fs.readFileSync(path.join(__dirname, "..", "src", "pilotage_ia.js"))), "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
+    const ok = C.copieAJour(path.join(__dirname, "..", "src", "pilotage_ia.js"));
+    if (ok === null) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
+    assert.ok(ok, "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
   });
   await test("b27-outil.json à jour (node src/mcp_serveur.js --description > b27-outil.json)", () => {
     const publie = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "b27-outil.json"), "utf8"));
