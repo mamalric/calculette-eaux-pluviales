@@ -1,0 +1,960 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-eaux-pluviales",
+ "nom": "Calculette Eaux pluviales",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-eaux-pluviales/",
+ "description": "Évacuation des eaux pluviales du bâtiment, lot CVC, selon le NF DTU 60.11 P3 (août 2013) et la NF EN 12056-3 (novembre 2000) : débits, entrées d'eaux pluviales de terrasse, gouttières, chéneaux, descentes, collecteurs et trop-pleins, des toitures jusqu'aux sorties vers le lot VRD, avec l'implantation des terrasses du DTU 43.1. Chaque sortie transmet son débit et ses surfaces par revêtement à la Gestion des eaux pluviales (lot VRD).",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Les systèmes siphoïdes sont hors du NF DTU 60.11 P3 (§ 1) et hors de l'outil.",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-eaux-pluviales/index.html",
+   "volet": "cvc",
+   "titre": "Dimensionnement Eaux pluviales",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, passage au moteur, calcul et résumé"
+  },
+  {
+   "fichier": "src/dtu6011p3.js",
+   "global": "DTU6011P3",
+   "node": "require('./src/dtu6011p3.js')",
+   "role": "moteur NF DTU 60.11 P3 et NF EN 12056-3"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "eaux_pluviales_catalogue",
+   "title": "Catalogue des ouvrages et des diamètres",
+   "description": "Rend les ouvrages de collecte (EEP, gouttière, chéneau) et leurs champs, les gouttières courantes du tableau 2, les surfaces du tableau 7, les diamètres des tableaux 3 et 8, les intensités pluviométriques, les revêtements transmis au VRD et les limites d'implantation des terrasses. À lire avant de saisir un réseau.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_exemple",
+   "title": "Exemple de réseau",
+   "description": "Rend un réseau complet (petit bâtiment R+2 : terrasse à deux EEP, couverture à gouttière, collecteurs vers une sortie) au format attendu par eaux_pluviales_calculer : modèle à recopier.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_calculer",
+   "title": "Calculer les eaux pluviales (NF DTU 60.11 P3)",
+   "description": "Dimensionne l'évacuation des eaux pluviales du bâtiment selon le NF DTU 60.11 P3 (août 2013) et la NF EN 12056-3 : débit de chaque entrée (Q = r × A × C), gouttières et chéneaux, diamètres des descentes et des collecteurs (imposés ou choisis), trop-pleins, implantation des terrasses (DTU 43.1 P1-1, § 8.6.1), et pour chaque sortie le débit et les surfaces par revêtement à transmettre au VRD. Rend conforme, verdict, alertes citées et hypothèses. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau d'eaux pluviales en arbre, de chaque sortie vers le VRD (type source) jusqu'aux entrées d'eau des toitures (type groupe), par des regards ou nœuds (type noeud). Un tronçon va de son nœud \"de\" (côté sortie, aval) à son nœud \"vers\" (côté toiture, amont). Le tronçon qui part d'une entrée d'eau est sa descente ; les autres sont des descentes s'ils changent de niveau, des collecteurs s'ils restent sur un niveau (dans la page : trait vertical ou horizontal). Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut.",
+        "properties": {
+         "zone": {
+          "type": "string",
+          "enum": [
+           "metropole",
+           "dom"
+          ],
+          "default": "metropole",
+          "description": "Intensité pluviométrique minimale du NF DTU 60.11 P3, § 5.1 : 0,05 l/s/m² en France métropolitaine, 0,075 dans les DOM."
+         },
+         "r": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "default": null,
+          "description": "Intensité imposée par les pièces du marché, en l/s/m² ; refusée sous le minimum du DTU."
+         },
+         "vent": {
+          "type": "boolean",
+          "default": false,
+          "description": "Vent pris en compte, seulement si les pièces du marché le demandent (§ 5.1, note 2) : chaque entrée donne alors vent { LR, HR, mur } (NF EN 12056-3, tableau 3 et § 4.3.4)."
+         },
+         "penteDefaut": {
+          "type": "number",
+          "default": 10,
+          "description": "Pente des collecteurs dont la pente n'est pas donnée, en mm/m (tableau 8 : 5 à 50 mm/m)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. La sortie est en général au niveau 0, les entrées d'eau au niveau de leur toiture.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher en m (affichage seulement)."
+            }
+           }
+          }
+         }
+        }
+       },
+       "toitures": {
+        "type": "array",
+        "description": "Toitures : chaque entrée d'eau en vide une. Elles portent le contrôle d'implantation des terrasses (DTU 43.1 P1-1, § 8.6.1) et le revêtement transmis au VRD. Une toiture terrasse par défaut.",
+        "items": {
+         "type": "object",
+         "required": [
+          "id"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "terrasse",
+            "couverture"
+           ],
+           "default": "terrasse",
+           "description": "terrasse : toiture étanchée (DTU série 43), entrées d'eaux pluviales ; couverture : toiture en pente (DTU série 40), gouttières et chéneaux."
+          },
+          "revetement": {
+           "type": "string",
+           "enum": [
+            "toiture",
+            "toiture_veg",
+            "toiture_gravier"
+           ],
+           "default": "toiture",
+           "description": "Revêtement transmis au VRD, qui lui applique son coefficient d'apport ; le calcul du bâtiment garde C = 1."
+          },
+          "accessibilite": {
+           "type": "string",
+           "enum": [
+            "inaccessible",
+            "accessible",
+            "dalles_plots"
+           ],
+           "default": "inaccessible",
+           "description": "Terrasse : dalles_plots ramène les limites à 200 m² par entrée et 20 m (DTU 43.1 P1-1, § 8.6.1)."
+          },
+          "maconnerie": {
+           "type": "boolean",
+           "default": false,
+           "description": "Terrasse inaccessible sur porteur en maçonnerie (NF DTU 20.12) : tableau 6 pour les DEP jusqu'à 287 m²."
+          },
+          "distanceMax": {
+           "type": "number",
+           "description": "Terrasse : distance du point le plus éloigné à une évacuation, en m (30 m au plus, 20 m sur dalles sur plots)."
+          },
+          "ecartDescentes": {
+           "type": "number",
+           "description": "Terrasse : écart entre deux descentes d'un chéneau ou caniveau, en m (30 m au plus)."
+          },
+          "tropPlein": {
+           "type": "boolean",
+           "default": false,
+           "description": "Terrasse : trop-plein (2 descentes, ou 1 descente et un trop-plein)."
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "groupe"
+           ],
+           "description": "source : sortie vers le VRD, à la limite du lot fixée par le marché ; noeud : regard ou jonction ; groupe : entrée d'eau (EEP, naissance de gouttière ou de chéneau)."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "filEau": {
+           "type": "number",
+           "description": "Sortie : cote du fil d'eau en m, transmise au VRD."
+          },
+          "limite": {
+           "type": "string",
+           "description": "Sortie : limite du lot (regard en pied de façade...)."
+          },
+          "toiture": {
+           "type": "string",
+           "description": "Entrée : id de la toiture vidée (la première par défaut)."
+          },
+          "surface": {
+           "type": "number",
+           "exclusiveMinimum": 0,
+           "description": "Entrée : surface en plan collectée, en m² (NF EN 12056-3, § 4.3.2)."
+          },
+          "ouvrage": {
+           "type": "string",
+           "enum": [
+            "eep",
+            "gouttiere",
+            "cheneau"
+           ],
+           "default": "eep",
+           "description": "Entrée : eep (entrée d'eaux pluviales de terrasse, § 5.5), gouttiere (§ 5.2.1), cheneau (§ 5.2.2 et 5.3)."
+          },
+          "formeEEP": {
+           "type": "string",
+           "enum": [
+            "cylindrique",
+            "tronconique"
+           ],
+           "default": "cylindrique",
+           "description": "EEP : tableau 7, 1 cm² par m² en cylindrique, 0,70 en tronconique."
+          },
+          "majore": {
+           "type": "boolean",
+           "default": false,
+           "description": "EEP : colonne \"diamètre majoré\" du tableau 7, quand un DTU de la série 43 minore la surface par EEP."
+          },
+          "modele": {
+           "type": "string",
+           "enum": [
+            "demi_ronde_25",
+            "demi_ronde_33",
+            "demi_ronde_40",
+            "lyonnaise_25",
+            "lyonnaise_33",
+            "anglaise_65",
+            "carree_33",
+            "carree_40"
+           ],
+           "description": "Gouttière : modèle courant du tableau 2 (voir eaux_pluviales_catalogue). Sinon formeGouttiere et section."
+          },
+          "formeGouttiere": {
+           "type": "string",
+           "enum": [
+            "demi_ronde",
+            "rectangulaire",
+            "triangulaire"
+           ],
+           "description": "Gouttière hors tableau 2 : forme (Bazin, +10 % en rectangulaire, +20 % en triangulaire)."
+          },
+          "section": {
+           "type": "number",
+           "description": "Gouttière hors tableau 2 : section en cm²."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Gouttière ou chéneau : pente en mm/m (gouttière : plus de 3 mm/m, au moins 5 selon le DTU 40.5 ; chéneau : 3 ou moins = sans pente). 0 par défaut pour un chéneau."
+          },
+          "naissance": {
+           "type": "string",
+           "enum": [
+            "cylindrique",
+            "tronconique"
+           ],
+           "default": "cylindrique",
+           "description": "Gouttière ou chéneau : forme de la naissance (tableaux 4 et 5)."
+          },
+          "position": {
+           "type": "string",
+           "enum": [
+            "exterieur",
+            "interieur"
+           ],
+           "default": "exterieur",
+           "description": "Chéneau : interieur pour un chéneau intérieur ou encaissé (§ 5.3 : franc-bord, coefficient de sécurité, trop-plein)."
+          },
+          "profil": {
+           "type": "string",
+           "enum": [
+            "rectangulaire",
+            "trapezoidal",
+            "semi_circulaire"
+           ],
+           "default": "rectangulaire",
+           "description": "Chéneau : profil."
+          },
+          "largeur": {
+           "type": "number",
+           "description": "Chéneau rectangulaire : largeur en mm."
+          },
+          "hauteurCh": {
+           "type": "number",
+           "description": "Chéneau rectangulaire ou trapézoïdal : hauteur totale jusqu'au débordement, en mm."
+          },
+          "fond": {
+           "type": "number",
+           "description": "Chéneau trapézoïdal : largeur du fond en mm."
+          },
+          "largeurHaut": {
+           "type": "number",
+           "description": "Chéneau trapézoïdal : largeur en haut en mm."
+          },
+          "diametre": {
+           "type": "number",
+           "description": "Chéneau semi-circulaire : diamètre en mm."
+          },
+          "longueurCh": {
+           "type": "number",
+           "description": "Chéneau : longueur d'évacuation en m (NF EN 12056-3, § 3.1.3)."
+          },
+          "equerre": {
+           "type": "boolean",
+           "description": "Chéneau extérieur sans pente : changement de direction de plus de 10° (× 0,85, NF EN 12056-3, § 5.1.8)."
+          },
+          "contreMur": {
+           "type": "boolean",
+           "description": "Chéneau contre mur : trop-plein exigé (§ 5.6)."
+          },
+          "entreVersants": {
+           "type": "boolean",
+           "description": "Chéneau entre deux versants : trop-plein exigé (§ 5.6)."
+          },
+          "penteIrreguliere": {
+           "type": "boolean",
+           "description": "Chéneau à pente irrégulière ou à plusieurs exutoires : FL sans pente."
+          },
+          "tropPlein": {
+           "type": "boolean",
+           "description": "Entrée : trop-plein prévu."
+          },
+          "tropPleinSection": {
+           "type": "number",
+           "description": "Entrée : section du trop-plein en cm² (au moins celle de la descente, § 5.6)."
+          },
+          "vent": {
+           "type": "object",
+           "description": "Entrée, si parametres.vent : LR longueur et HR hauteur du versant en m, mur surface des murs exposés en m².",
+           "properties": {
+            "LR": {
+             "type": "number"
+            },
+            "HR": {
+             "type": "number"
+            },
+            "mur": {
+             "type": "number"
+            }
+           }
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté sortie (aval)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté toiture (amont)."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur en m (affichage et note)."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Collecteur : pente en mm/m (sinon parametres.penteDefaut)."
+          },
+          "dn": {
+           "type": "number",
+           "description": "Diamètre imposé (DN) ; absent, le plus petit qui convient, jamais plus petit qu'un tronçon en amont."
+          },
+          "di": {
+           "type": "number",
+           "description": "Diamètre intérieur réel en mm ; absent : le DN pour une descente, la valeur déduite du tableau 8 pour un collecteur."
+          },
+          "section": {
+           "type": "string",
+           "enum": [
+            "ronde",
+            "rectangulaire"
+           ],
+           "default": "ronde",
+           "description": "Descente : section ; rectangulaire avec a et b en mm (diamètre équivalent)."
+          },
+          "a": {
+           "type": "number"
+          },
+          "b": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_lire",
+   "title": "Lire le réseau de la page",
+   "description": "Rend le réseau affiché dans la page (celui que l'utilisateur a saisi) et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_charger",
+   "title": "Charger un réseau dans la page",
+   "description": "Remplace le réseau de la page par celui donné, dispose le synoptique s'il n'a pas de coordonnées, recalcule et rend le résumé. Le réseau remplacé reste récupérable par eaux_pluviales_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau d'eaux pluviales en arbre, de chaque sortie vers le VRD (type source) jusqu'aux entrées d'eau des toitures (type groupe), par des regards ou nœuds (type noeud). Un tronçon va de son nœud \"de\" (côté sortie, aval) à son nœud \"vers\" (côté toiture, amont). Le tronçon qui part d'une entrée d'eau est sa descente ; les autres sont des descentes s'ils changent de niveau, des collecteurs s'ils restent sur un niveau (dans la page : trait vertical ou horizontal). Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut.",
+        "properties": {
+         "zone": {
+          "type": "string",
+          "enum": [
+           "metropole",
+           "dom"
+          ],
+          "default": "metropole",
+          "description": "Intensité pluviométrique minimale du NF DTU 60.11 P3, § 5.1 : 0,05 l/s/m² en France métropolitaine, 0,075 dans les DOM."
+         },
+         "r": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "default": null,
+          "description": "Intensité imposée par les pièces du marché, en l/s/m² ; refusée sous le minimum du DTU."
+         },
+         "vent": {
+          "type": "boolean",
+          "default": false,
+          "description": "Vent pris en compte, seulement si les pièces du marché le demandent (§ 5.1, note 2) : chaque entrée donne alors vent { LR, HR, mur } (NF EN 12056-3, tableau 3 et § 4.3.4)."
+         },
+         "penteDefaut": {
+          "type": "number",
+          "default": 10,
+          "description": "Pente des collecteurs dont la pente n'est pas donnée, en mm/m (tableau 8 : 5 à 50 mm/m)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. La sortie est en général au niveau 0, les entrées d'eau au niveau de leur toiture.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher en m (affichage seulement)."
+            }
+           }
+          }
+         }
+        }
+       },
+       "toitures": {
+        "type": "array",
+        "description": "Toitures : chaque entrée d'eau en vide une. Elles portent le contrôle d'implantation des terrasses (DTU 43.1 P1-1, § 8.6.1) et le revêtement transmis au VRD. Une toiture terrasse par défaut.",
+        "items": {
+         "type": "object",
+         "required": [
+          "id"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "terrasse",
+            "couverture"
+           ],
+           "default": "terrasse",
+           "description": "terrasse : toiture étanchée (DTU série 43), entrées d'eaux pluviales ; couverture : toiture en pente (DTU série 40), gouttières et chéneaux."
+          },
+          "revetement": {
+           "type": "string",
+           "enum": [
+            "toiture",
+            "toiture_veg",
+            "toiture_gravier"
+           ],
+           "default": "toiture",
+           "description": "Revêtement transmis au VRD, qui lui applique son coefficient d'apport ; le calcul du bâtiment garde C = 1."
+          },
+          "accessibilite": {
+           "type": "string",
+           "enum": [
+            "inaccessible",
+            "accessible",
+            "dalles_plots"
+           ],
+           "default": "inaccessible",
+           "description": "Terrasse : dalles_plots ramène les limites à 200 m² par entrée et 20 m (DTU 43.1 P1-1, § 8.6.1)."
+          },
+          "maconnerie": {
+           "type": "boolean",
+           "default": false,
+           "description": "Terrasse inaccessible sur porteur en maçonnerie (NF DTU 20.12) : tableau 6 pour les DEP jusqu'à 287 m²."
+          },
+          "distanceMax": {
+           "type": "number",
+           "description": "Terrasse : distance du point le plus éloigné à une évacuation, en m (30 m au plus, 20 m sur dalles sur plots)."
+          },
+          "ecartDescentes": {
+           "type": "number",
+           "description": "Terrasse : écart entre deux descentes d'un chéneau ou caniveau, en m (30 m au plus)."
+          },
+          "tropPlein": {
+           "type": "boolean",
+           "default": false,
+           "description": "Terrasse : trop-plein (2 descentes, ou 1 descente et un trop-plein)."
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "groupe"
+           ],
+           "description": "source : sortie vers le VRD, à la limite du lot fixée par le marché ; noeud : regard ou jonction ; groupe : entrée d'eau (EEP, naissance de gouttière ou de chéneau)."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "filEau": {
+           "type": "number",
+           "description": "Sortie : cote du fil d'eau en m, transmise au VRD."
+          },
+          "limite": {
+           "type": "string",
+           "description": "Sortie : limite du lot (regard en pied de façade...)."
+          },
+          "toiture": {
+           "type": "string",
+           "description": "Entrée : id de la toiture vidée (la première par défaut)."
+          },
+          "surface": {
+           "type": "number",
+           "exclusiveMinimum": 0,
+           "description": "Entrée : surface en plan collectée, en m² (NF EN 12056-3, § 4.3.2)."
+          },
+          "ouvrage": {
+           "type": "string",
+           "enum": [
+            "eep",
+            "gouttiere",
+            "cheneau"
+           ],
+           "default": "eep",
+           "description": "Entrée : eep (entrée d'eaux pluviales de terrasse, § 5.5), gouttiere (§ 5.2.1), cheneau (§ 5.2.2 et 5.3)."
+          },
+          "formeEEP": {
+           "type": "string",
+           "enum": [
+            "cylindrique",
+            "tronconique"
+           ],
+           "default": "cylindrique",
+           "description": "EEP : tableau 7, 1 cm² par m² en cylindrique, 0,70 en tronconique."
+          },
+          "majore": {
+           "type": "boolean",
+           "default": false,
+           "description": "EEP : colonne \"diamètre majoré\" du tableau 7, quand un DTU de la série 43 minore la surface par EEP."
+          },
+          "modele": {
+           "type": "string",
+           "enum": [
+            "demi_ronde_25",
+            "demi_ronde_33",
+            "demi_ronde_40",
+            "lyonnaise_25",
+            "lyonnaise_33",
+            "anglaise_65",
+            "carree_33",
+            "carree_40"
+           ],
+           "description": "Gouttière : modèle courant du tableau 2 (voir eaux_pluviales_catalogue). Sinon formeGouttiere et section."
+          },
+          "formeGouttiere": {
+           "type": "string",
+           "enum": [
+            "demi_ronde",
+            "rectangulaire",
+            "triangulaire"
+           ],
+           "description": "Gouttière hors tableau 2 : forme (Bazin, +10 % en rectangulaire, +20 % en triangulaire)."
+          },
+          "section": {
+           "type": "number",
+           "description": "Gouttière hors tableau 2 : section en cm²."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Gouttière ou chéneau : pente en mm/m (gouttière : plus de 3 mm/m, au moins 5 selon le DTU 40.5 ; chéneau : 3 ou moins = sans pente). 0 par défaut pour un chéneau."
+          },
+          "naissance": {
+           "type": "string",
+           "enum": [
+            "cylindrique",
+            "tronconique"
+           ],
+           "default": "cylindrique",
+           "description": "Gouttière ou chéneau : forme de la naissance (tableaux 4 et 5)."
+          },
+          "position": {
+           "type": "string",
+           "enum": [
+            "exterieur",
+            "interieur"
+           ],
+           "default": "exterieur",
+           "description": "Chéneau : interieur pour un chéneau intérieur ou encaissé (§ 5.3 : franc-bord, coefficient de sécurité, trop-plein)."
+          },
+          "profil": {
+           "type": "string",
+           "enum": [
+            "rectangulaire",
+            "trapezoidal",
+            "semi_circulaire"
+           ],
+           "default": "rectangulaire",
+           "description": "Chéneau : profil."
+          },
+          "largeur": {
+           "type": "number",
+           "description": "Chéneau rectangulaire : largeur en mm."
+          },
+          "hauteurCh": {
+           "type": "number",
+           "description": "Chéneau rectangulaire ou trapézoïdal : hauteur totale jusqu'au débordement, en mm."
+          },
+          "fond": {
+           "type": "number",
+           "description": "Chéneau trapézoïdal : largeur du fond en mm."
+          },
+          "largeurHaut": {
+           "type": "number",
+           "description": "Chéneau trapézoïdal : largeur en haut en mm."
+          },
+          "diametre": {
+           "type": "number",
+           "description": "Chéneau semi-circulaire : diamètre en mm."
+          },
+          "longueurCh": {
+           "type": "number",
+           "description": "Chéneau : longueur d'évacuation en m (NF EN 12056-3, § 3.1.3)."
+          },
+          "equerre": {
+           "type": "boolean",
+           "description": "Chéneau extérieur sans pente : changement de direction de plus de 10° (× 0,85, NF EN 12056-3, § 5.1.8)."
+          },
+          "contreMur": {
+           "type": "boolean",
+           "description": "Chéneau contre mur : trop-plein exigé (§ 5.6)."
+          },
+          "entreVersants": {
+           "type": "boolean",
+           "description": "Chéneau entre deux versants : trop-plein exigé (§ 5.6)."
+          },
+          "penteIrreguliere": {
+           "type": "boolean",
+           "description": "Chéneau à pente irrégulière ou à plusieurs exutoires : FL sans pente."
+          },
+          "tropPlein": {
+           "type": "boolean",
+           "description": "Entrée : trop-plein prévu."
+          },
+          "tropPleinSection": {
+           "type": "number",
+           "description": "Entrée : section du trop-plein en cm² (au moins celle de la descente, § 5.6)."
+          },
+          "vent": {
+           "type": "object",
+           "description": "Entrée, si parametres.vent : LR longueur et HR hauteur du versant en m, mur surface des murs exposés en m².",
+           "properties": {
+            "LR": {
+             "type": "number"
+            },
+            "HR": {
+             "type": "number"
+            },
+            "mur": {
+             "type": "number"
+            }
+           }
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté sortie (aval)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté toiture (amont)."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur en m (affichage et note)."
+          },
+          "pente": {
+           "type": "number",
+           "description": "Collecteur : pente en mm/m (sinon parametres.penteDefaut)."
+          },
+          "dn": {
+           "type": "number",
+           "description": "Diamètre imposé (DN) ; absent, le plus petit qui convient, jamais plus petit qu'un tronçon en amont."
+          },
+          "di": {
+           "type": "number",
+           "description": "Diamètre intérieur réel en mm ; absent : le DN pour une descente, la valeur déduite du tableau 8 pour un collecteur."
+          },
+          "section": {
+           "type": "string",
+           "enum": [
+            "ronde",
+            "rectangulaire"
+           ],
+           "default": "ronde",
+           "description": "Descente : section ; rectangulaire avec a et b en mm (diamètre équivalent)."
+          },
+          "a": {
+           "type": "number"
+          },
+          "b": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_restaurer",
+   "title": "Restaurer le réseau d'avant",
+   "description": "Remet dans la page le réseau qu'avait remplacé le dernier eaux_pluviales_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "eaux_pluviales_note",
+   "title": "Note de calcul",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, hypothèses, synoptique, tableaux, conclusion) pour le réseau de la page, à imprimer en PDF depuis le navigateur. Option affaire : champs de la page de garde (projet, lieu, phase, numero, reference, date, indice, moa, moaAdresse, archi, archiAdresse, etabli, verifie). L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre (ils restent enregistrés dans la page)."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : la note s'ouvre dans un nouvel onglet (enregistrée en fichier si le navigateur bloque la fenêtre) ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

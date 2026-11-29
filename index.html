@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensionnement Eaux pluviales</title>
+<meta name="description" content="Eaux pluviales du bâtiment selon le NF DTU 60.11 P3 : gouttières, chéneaux, entrées d'eau, descentes et collecteurs, des toitures à la sortie vers le lot VRD, saisis sur un synoptique.">
+<!-- Aperçu du lien (Teams, Outlook...) : image matricielle 1200 x 630, pictogramme au centre pour survivre au recadrage carré -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Outils B27">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Dimensionnement Eaux pluviales">
+<meta property="og:description" content="Gouttières, chéneaux, entrées d'eau, descentes et collecteurs, des toitures à la sortie vers le VRD, NF DTU 60.11 P3, saisie sur synoptique.">
+<meta property="og:url" content="https://mamalric.github.io/calculette-eaux-pluviales/">
+<meta property="og:image" content="https://mamalric.github.io/calculette-eaux-pluviales/apercu.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eaux pluviales, un outil B27 : nuage et pluie">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Favicon : SVG pour les navigateurs récents, PNG et ICO pour les autres et pour les messageries.
+     Liens versionnés (?v=) : changer le numéro quand le dessin change, les navigateurs gardent l'ancien en cache. -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="icon" href="favicon.ico?v=1" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="theme-color" content="#7da32f">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Mode d'emploi pour les agents IA">
+<link rel="describedby" type="application/json" href="b27-outil.json">
+<link rel="stylesheet" href="src/style.css?v=1">
+<script>try{var t=localStorage.getItem('calculette_ep_theme');document.documentElement.dataset.theme=t||'light';}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo" data-ico="pluie" data-ico-taille="20"></span>
+  <div class="titre">
+    <h1>Dimensionnement Eaux pluviales</h1>
+    <span class="sub">Des toitures à la sortie vers le VRD, selon le NF DTU 60.11 P3 (août 2013) et la NF EN 12056-3</span>
+  </div>
+  <span class="espace"></span>
+  <div class="actions noprint">
+    <button type="button" class="btn sec" id="bOuvrir" data-ico="ouvrir" title="Ouvrir un réseau enregistré (.json)">Ouvrir</button>
+    <button type="button" class="btn sec" id="bEnregistrer" data-ico="telecharger" title="Enregistrer le réseau dans un fichier .json">Enregistrer</button>
+    <button type="button" class="btn sec" id="btnSynthese" data-ico="copier" title="Synthèse en texte, à coller dans un mail ou une note">Synthèse</button>
+    <button type="button" class="btn sec" id="bNote" data-ico="imprimante" title="Ouvrir la note de calcul à la charte B27, à enregistrer en PDF">Note de calcul</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <button type="button" class="bouton-icone" id="btnTheme" aria-label="Changer de thème"></button>
+    <button type="button" class="bouton-icone" id="btnApropos" data-ico="engrenage" aria-label="À propos et sources" title="À propos de l'outil"></button>
+  </div>
+  <nav class="onglets noprint" role="tablist" aria-label="Parties du calcul">
+    <button type="button" role="tab" id="tab-projet" data-onglet="projet" aria-controls="onglet-projet" data-ico="dossier">Projet et toitures</button>
+    <button type="button" role="tab" id="tab-reseau" data-onglet="reseau" aria-controls="onglet-reseau" data-ico="reseau">Synoptique</button>
+    <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="onglet-resultats" data-ico="tableau">Résultats</button>
+    <span class="espace"></span>
+    <div class="resume" id="resume" aria-live="polite"></div>
+  </nav>
+</header>
+
+<div id="popAide" popover="auto" role="tooltip"></div>
+
+<dialog id="dlgApropos" class="modale noprint" aria-labelledby="dlgAproposTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAproposTitre" data-ico="engrenage" data-ico-taille="15">À propos de l'outil</h2>
+    <span class="espace"></span>
+    <button type="button" class="bouton-icone" id="btnAproposFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps" id="aproposCorps"></div>
+</dialog>
+
+<dialog id="dlgSynthese" class="modale noprint" aria-labelledby="dlgSyntheseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgSyntheseTitre" data-ico="copier" data-ico-taille="15">Synthèse du calcul</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnCopier" data-ico="copier">Copier</button>
+    <button type="button" class="bouton-icone" id="btnSyntheseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <textarea class="synthese" id="txtSynthese" readonly aria-label="Synthèse du calcul"></textarea>
+    <p class="hint">Texte brut, à coller dans un mail ou une note. Les valeurs suivent les saisies en cours.</p>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- ===================== Projet et toitures ===================== -->
+  <section class="onglet" id="onglet-projet" data-onglet="projet" role="tabpanel" aria-labelledby="tab-projet">
+    <div class="grille">
+      <div>
+        <div class="panel">
+          <h2 data-ico="dossier">Projet<span class="droite"><button type="button" class="btn sec petit" id="bExemple" data-ico="ampoule" title="Charger un petit bâtiment d'exemple">Exemple</button><button type="button" class="btn sec petit" id="bNouveau" data-ico="nouveau">Nouveau</button></span></h2>
+          <div class="body">
+            <div id="formAffaire"></div>
+            <div class="grid2" style="margin-top:12px">
+              <div class="fld"><label for="pZone" data-aide="zone">Pluie de calcul</label>
+                <select id="pZone"><option value="metropole">France métropolitaine : 0,05 l/s/m²</option><option value="dom">DOM : 0,075 l/s/m²</option></select></div>
+              <div class="fld"><label for="pR" data-aide="intensite">Intensité imposée</label><div class="ligne"><input id="pR" type="number" step="0.005" min="0" placeholder="minimum du DTU"><span class="unite">l/s/m²</span></div></div>
+              <div class="fld"><label for="pPente" data-aide="pente">Pente des collecteurs par défaut</label><div class="ligne"><input id="pPente" type="number" step="1" min="1"><span class="unite">mm/m</span></div></div>
+              <label class="case" style="margin:22px 0 0"><input type="checkbox" id="pVent"> <span data-aide="vent">Tenir compte du vent (pièces du marché)</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="couches">Niveaux<span class="droite"><button type="button" class="btn sec petit" id="bAjoutEtage" data-ico="plus">Niveau</button><button type="button" class="btn sec petit" id="bRetireEtage" data-ico="moins">Niveau</button></span></h2>
+          <div class="body">
+            <table class="etages"><thead><tr><th>Niveau</th><th>Altitude (m)</th></tr></thead><tbody id="listeEtages"></tbody></table>
+            <p class="hint">Les bandes du synoptique, du bas vers le haut : la sortie au niveau le plus bas, les toitures en haut. L'altitude ne sert qu'à l'affichage.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="imprimante">Cartouche de la note de calcul</h2>
+          <div class="body">
+            <div id="formNote"></div>
+            <p class="hint">La note s'ouvre dans un nouvel onglet, à la charte B27 : page de garde, suivi des révisions, sommaire, synoptique et résultats. Ctrl + P pour l'enregistrer en PDF.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="toit">Toitures<span class="droite"><button type="button" class="btn sec petit" id="bAjoutToiture" data-ico="plus">Toiture</button></span></h2>
+          <div class="body">
+            <div id="listeToitures"></div>
+            <p class="hint">Une toiture regroupe les entrées d'eau qui la vident : elle porte le contrôle d'implantation des terrasses (DTU 43.1, § 8.6.1) et le revêtement transmis au VRD. La surface se saisit sur chaque entrée d'eau du synoptique.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Synoptique ===================== -->
+  <section class="onglet" id="onglet-reseau" data-onglet="reseau" role="tabpanel" aria-labelledby="tab-reseau" hidden>
+    <div class="grille synoptique">
+      <div>
+        <div class="panel">
+          <h2 data-ico="reseau">Synoptique du réseau<span class="droite"><button type="button" class="btn sec petit" id="bCadrer" data-ico="cadrer" title="Voir tout le réseau">Cadrer</button></span></h2>
+          <div class="body">
+            <div class="outils">
+              <div class="segments" role="group" aria-label="Outil">
+                <button type="button" data-outil="selection" aria-pressed="true" title="Sélectionner, déplacer un nœud avec ce qui s'y raccorde (touche Échap)">Sélection</button>
+                <button type="button" data-outil="tracer" title="Tracer des traits droits, horizontaux ou verticaux, de nœud en nœud">Tracer</button>
+              </div>
+              <button type="button" class="btn sec petit" data-action="inserer" data-ico="plus" title="Pose un nœud au milieu du tronçon sélectionné">Nœud sur le tronçon</button>
+              <button type="button" class="btn sec petit" data-action="groupe" data-ico="plus" title="Transforme le nœud en bout de ligne sélectionné en entrée d'eau : EEP de terrasse, naissance de gouttière ou de chéneau">Entrée d'eau</button>
+              <button type="button" class="btn sec petit" data-action="compteur" data-ico="plus" title="Ajoute une sortie, autre point de rejet vers le VRD">Sortie</button>
+              <label class="affichage">Couleurs <select id="affichage" aria-label="Couleurs du synoptique">
+                <option value="conformite">Conformité</option><option value="diametre">Diamètre</option><option value="taux">Taux de charge</option><option value="type">Descentes et collecteurs</option>
+              </select></label>
+              <span class="aide" id="aideMode"></span>
+            </div>
+            <svg id="synoptique" aria-label="Synoptique du réseau d'eaux pluviales"></svg>
+            <div class="legende-syn" id="legendeSyn"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="curseur">Sélection</h2>
+          <div class="body" id="panneau"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Résultats ===================== -->
+  <section class="onglet" id="onglet-resultats" data-onglet="resultats" role="tabpanel" aria-labelledby="tab-resultats" hidden>
+    <div class="panel">
+      <h2 data-ico="succes">Synthèse</h2>
+      <div class="body">
+        <div class="chiffres" id="chiffres"></div>
+        <ul class="alertes" id="alertes"></ul>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="echange">Sorties vers le VRD<span class="droite"><button type="button" class="btn sec petit" id="bCopierVRD" data-ico="copier">Copier pour le VRD</button></span></h2>
+      <div class="body">
+        <div class="tableau"><table class="res" id="tabSorties"></table></div>
+        <p class="hint" id="transmission"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="pluie">Entrées d'eau</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabEntrees"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="tuyau">Descentes et collecteurs</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabTroncons"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="toit">Implantation des terrasses</h2>
+      <div class="body">
+        <div class="tableau"><table class="res" id="tabToitures"></table></div>
+        <ul class="hyp" id="hypotheses"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>Outil d'aide au dimensionnement à usage professionnel, qui ne remplace pas le jugement de l'ingénieur. Les systèmes siphoïdes ne sont pas visés par le NF DTU 60.11 P3 (§ 1) : leur calcul revient au fabricant. Méthode et sources : rouage en haut à droite.</div>
+  <div class="noprint">Tout le calcul se fait dans le navigateur : rien n'est envoyé ni conservé ailleurs, hormis le dernier réseau et le choix du thème, gardés dans ce navigateur.</div>
+  <div class="noprint">Pilotable par une IA (calcul, contrôle et note) : <a href="llms.txt">llms.txt</a>.</div>
+</footer>
+
+<script src="src/charte.js?v=1"></script>
+<script src="src/charte_b27.js?v=1"></script>
+<script src="src/note_b27.js?v=1"></script>
+<script src="src/dtu6011p3.js?v=1"></script>
+<script src="src/api_ia.js?v=1"></script>
+<script src="src/synoptique.js?v=1"></script>
+<script src="src/ep.js?v=1"></script>
+</body>
+</html>

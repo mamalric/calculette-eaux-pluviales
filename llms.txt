@@ -1,0 +1,55 @@
+# Calculette Eaux pluviales (outils B27)
+
+> Évacuation des eaux pluviales du bâtiment, lot CVC, selon le NF DTU 60.11 P3 (août 2013) et la NF EN 12056-3 (novembre 2000) : débits, entrées d'eaux pluviales de terrasse, gouttières, chéneaux, descentes, collecteurs et trop-pleins, des toitures jusqu'aux sorties vers le lot VRD, avec l'implantation des terrasses du DTU 43.1 P1-1. Un agent peut calculer, contrôler la conformité et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Base URL: https://mamalric.github.io/calculette-eaux-pluviales/
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Les systèmes siphoïdes sont hors du NF DTU 60.11 P3 (§ 1) et hors de l'outil. Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
+
+## Trois façons de piloter
+
+1. Agent qui pilote un navigateur : ouvrir `index.html`, puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.exemple()`, `B27.calculer(reseau)`, `B27.charger(reseau)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
+2. Agent qui exécute du code : télécharger `src/api_ia.js` et `src/dtu6011p3.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)`, qui rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire.
+3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : cloner le dépôt https://github.com/mamalric/calculette-eaux-pluviales puis `claude mcp add eaux-pluviales -- node <dossier>/src/mcp_serveur.js`.
+
+## Outils
+
+- `eaux_pluviales_catalogue` : ouvrages et leurs champs, gouttières courantes du tableau 2, surfaces du tableau 7, diamètres des tableaux 3 et 8, intensités, revêtements transmis au VRD, limites d'implantation des terrasses.
+- `eaux_pluviales_exemple` : un réseau complet au bon format, à recopier.
+- `eaux_pluviales_calculer { reseau }` : débits, gouttières et chéneaux, diamètres des descentes et des collecteurs, trop-pleins, implantation des terrasses, et pour chaque sortie ce qui part au VRD.
+- Dans la page seulement : `eaux_pluviales_lire`, `eaux_pluviales_charger { reseau }`, `eaux_pluviales_restaurer`, `eaux_pluviales_note { affaire, sortie }`.
+
+Chaque calcul rend un résumé : `conforme`, `verdict`, `debit_total_ls`, `sorties_vrd` (débit `q_ls`, `surfaces_par_revetement_m2`, `dn`, `pente_mm_m`, `fil_eau_m`, `limite`), `entrees`, `troncons` (type, `q_ls`, `dn`, `di_mm`, `admis` et `unite_admis`, `charge_pct`, `v_ms`, méthode), `toitures` (contrôles d'implantation), `alertes` qui citent le texte, `hypotheses`, `erreurs` et `completions` (valeurs prises par défaut ou déduites).
+
+## Format des réseaux
+
+Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `eaux_pluviales_calculer`). C'est le format du bouton Enregistrer de la page.
+
+- Réseau en arbre par sortie : `noeuds` (`id`, `type` : `source` pour une sortie vers le VRD, `noeud` pour un regard ou une jonction, `groupe` pour une entrée d'eau) et `troncons` (`de` côté sortie, `vers` côté toiture). Chaque nœud a un seul tronçon qui y arrive par `vers`. Les coordonnées `x`, `y` sont facultatives.
+- Niveaux : `parametres.etages` liste les niveaux du bas vers le haut ; le champ `etage` d'un nœud est l'indice de son niveau (0 pour le premier). La sortie est en général au niveau 0, les entrées d'eau au niveau de leur toiture.
+- Type des tronçons, déduit du tracé : le tronçon qui part d'une entrée d'eau est sa descente ; un tronçon qui change de niveau est une descente, un tronçon qui reste sur un niveau un collecteur (dans la page : trait vertical ou horizontal). Un collecteur prend sa `pente` en mm/m, sinon `parametres.penteDefaut`.
+- Entrées d'eau : `surface` en plan en m² (obligatoire), `toiture` (id), `ouvrage` : `eep` (EEP de terrasse, `formeEEP`, `majore`), `gouttiere` (`modele` du catalogue, ou `formeGouttiere` et `section` en cm² ; `pente` en mm/m obligatoire, plus de 3) ou `cheneau` (`position`, `profil`, dimensions en mm `largeur`, `hauteurCh`, `fond`, `largeurHaut`, `diametre`, `longueurCh` en m, `pente`).
+- Toitures : `type` `terrasse` ou `couverture`, `revetement` transmis au VRD (`toiture`, `toiture_veg`, `toiture_gravier`), et pour une terrasse `accessibilite`, `distanceMax`, `ecartDescentes`, `tropPlein`, `maconnerie`.
+- Diamètres : `dn` imposé sur un tronçon, sinon le plus petit qui convient, jamais plus petit qu'un tronçon en amont ; `di` réel en mm si connu.
+
+## Déroulé type
+
+1. Lire `eaux_pluviales_catalogue` et `eaux_pluviales_exemple`.
+2. Décrire le réseau : toitures, sorties (`source`) à la limite du lot fixée par le marché, regards (`noeud`), entrées d'eau (`groupe`) avec leur surface et leur ouvrage, tronçons (`de` côté sortie, `vers` côté toiture), niveaux dans `parametres.etages`. Les coordonnées sont facultatives : la page dispose le synoptique.
+3. `eaux_pluviales_calculer`, corriger les erreurs, rapporter le verdict, les alertes et les completions à l'utilisateur.
+4. Pour le VRD : transmettre `sorties_vrd` (débit, surfaces par revêtement, DN, pente, fil d'eau). Le lot VRD refait son propre calcul avec ses pluies et ses coefficients d'apport.
+5. Note de calcul : dans la page, `eaux_pluviales_charger` puis `eaux_pluviales_note`. L'indice de la note ne change qu'à une nouvelle diffusion.
+
+## Règles pour l'agent
+
+- Ne jamais rendre un débit ou un diamètre sans le verdict, les alertes et les valeurs prises par défaut.
+- L'intensité imposée, la prise en compte du vent, les pentes et les diamètres imposés sont des choix de l'ingénieur ou des pièces du marché : les lui faire confirmer.
+- `charger` remplace le réseau saisi par l'utilisateur dans la page ; `restaurer` le remet.
+
+## Documents
+
+- [Description des outils](b27-outil.json): noms, rôles et schémas JSON des entrées, page, moteurs, serveur MCP
+- [Calculette](index.html): saisie sur synoptique, résultats, note de calcul
+- [Module des outils](src/api_ia.js): schémas, passage au moteur, calcul et résumé, page et Node
+- [Moteur NF DTU 60.11 P3](src/dtu6011p3.js): valeurs relevées dans le texte, source rappelée sur chacune
+- [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance

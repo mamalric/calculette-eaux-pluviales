@@ -1,0 +1,507 @@
+{
+  "format": "carte-projet 1",
+  "titre": "Calculette Eaux pluviales : le parcours de l'utilisateur",
+  "sous_titre": [
+    "Version 1, validée le 2026-11-29",
+    "Moteur, page, note de calcul et pilotage par une IA (30 tests) publiés le 2026-11-29 ; à faire essayer et relire par Marius."
+  ],
+  "titre_pos": [
+    40.0,
+    25.0
+  ],
+  "legende": {
+    "x": 1080.0,
+    "y": 20.0,
+    "l": 700.0,
+    "h": 100.0
+  },
+  "zones": [
+    {
+      "id": "z1",
+      "titre": "Saisie sur le synoptique",
+      "x": 40.0,
+      "y": 140.0,
+      "l": 1740.0,
+      "h": 300.0
+    },
+    {
+      "id": "z2",
+      "titre": "Calcul : NF DTU 60.11 P3 et NF EN 12056-3",
+      "x": 40.0,
+      "y": 480.0,
+      "l": 1740.0,
+      "h": 300.0
+    },
+    {
+      "id": "z3",
+      "titre": "Ce que l'outil rend",
+      "x": 40.0,
+      "y": 820.0,
+      "l": 1740.0,
+      "h": 180.0
+    },
+    {
+      "id": "zp",
+      "titre": "Mis de côté pour l'instant",
+      "x": 40.0,
+      "y": 1040.0,
+      "l": 850.0,
+      "h": 300.0
+    },
+    {
+      "id": "zq",
+      "titre": "Décisions du 2026-11-29",
+      "x": 930.0,
+      "y": 1040.0,
+      "l": 850.0,
+      "h": 300.0
+    }
+  ],
+  "tuiles": [
+    {
+      "id": "e0",
+      "x": 80.0,
+      "y": 200.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "hors_app",
+      "titre": "Plans de toiture et coupes",
+      "texte": [
+        "surfaces, types de toiture, niveaux"
+      ],
+      "note": ""
+    },
+    {
+      "id": "e1",
+      "x": 380.0,
+      "y": 200.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Surfaces réceptrices",
+      "texte": [
+        "terrasse, dalles sur plots, végétalisée, couverture ; surface en plan"
+      ],
+      "note": "surface en plan par entrée, toitures dans l'onglet Projet"
+    },
+    {
+      "id": "e2",
+      "x": 680.0,
+      "y": 200.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Ouvrages de collecte",
+      "texte": [
+        "EEP ou naissance, gouttière, chéneau, trop-plein"
+      ],
+      "note": "EEP, gouttières, chéneaux : panneau de l'entrée"
+    },
+    {
+      "id": "e3",
+      "x": 980.0,
+      "y": 200.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Descentes et collecteurs",
+      "texte": [
+        "niveaux traversés, pentes, regards"
+      ],
+      "note": "descente si tracé vertical, collecteur si horizontal"
+    },
+    {
+      "id": "e4",
+      "x": 1280.0,
+      "y": 200.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Sorties",
+      "texte": [
+        "une par point de rejet, à la limite du lot"
+      ],
+      "note": "posée par l'utilisateur, selon le marché ; plusieurs sorties"
+    },
+    {
+      "id": "e5",
+      "x": 380.0,
+      "y": 320.0,
+      "l": 840.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Synoptique de saisie",
+      "texte": [
+        "celui de l'Eau froide, retourné : la sortie en bas, les toitures en haut ; bandes par niveau, tracé à angle droit, couleurs par paramètre, plusieurs sorties"
+      ],
+      "note": "cas minimal : une terrasse, une descente, une sortie"
+    },
+    {
+      "id": "c0",
+      "x": 80.0,
+      "y": 540.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Pluie et vent",
+      "texte": [
+        "0,05 l/s/m², 0,075 dans les DOM (§ 5.1)"
+      ],
+      "note": "moteur, tests et page le 2026-11-29"
+    },
+    {
+      "id": "c1",
+      "x": 380.0,
+      "y": 540.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Débits",
+      "texte": [
+        "Q = r × A × C, C = 1, cumulés vers l'aval"
+      ],
+      "note": "moteur, tests et page le 2026-11-29"
+    },
+    {
+      "id": "c2",
+      "x": 680.0,
+      "y": 540.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Gouttières et chéneaux",
+      "texte": [
+        "avec pente : tableaux 1 et 2 ; sans pente et intérieurs : § 5.2.2, 5.3"
+      ],
+      "note": "moteur et tests ; tableaux 1, A.1, A.2, B.1"
+    },
+    {
+      "id": "c3",
+      "x": 980.0,
+      "y": 540.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "EEP et descentes",
+      "texte": [
+        "tableau 3 (Wyly-Eaton, 0,20) ; terrasses : tableau 7"
+      ],
+      "note": "moteur et tests ; tableaux 3 et 7 retrouvés"
+    },
+    {
+      "id": "c4",
+      "x": 1280.0,
+      "y": 540.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Collecteurs",
+      "texte": [
+        "Prandtl-Colebrook, kb 1 mm, h/d 70 %"
+      ],
+      "note": "moteur et tests ; tableau 8 retrouvé à 1,5 %"
+    },
+    {
+      "id": "c5",
+      "x": 1280.0,
+      "y": 660.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Contrôles et alertes",
+      "texte": [
+        "700 m², 30 m, 2 EEP ou trop-plein ; cas non traités par le texte"
+      ],
+      "note": "moteur, tests et page le 2026-11-29"
+    },
+    {
+      "id": "s0",
+      "x": 80.0,
+      "y": 880.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "hors_app",
+      "titre": "Hub B27",
+      "texte": [
+        "carte réservée en plomberie"
+      ],
+      "note": "carte à activer vers l'adresse publiée"
+    },
+    {
+      "id": "s3",
+      "x": 380.0,
+      "y": 880.0,
+      "l": 300.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Pilotage par une IA",
+      "texte": [
+        "calcul, contrôle, note par un agent"
+      ],
+      "note": "window.B27, WebMCP, llms.txt, serveur MCP ; 10 tests"
+    },
+    {
+      "id": "s2",
+      "x": 980.0,
+      "y": 880.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Copier pour le VRD",
+      "texte": [
+        "par sortie : surfaces par revêtement, débit, DN, fil d'eau"
+      ],
+      "note": "texte par sortie, outil VRD inchangé"
+    },
+    {
+      "id": "s4",
+      "x": 1280.0,
+      "y": 880.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "hors_app",
+      "titre": "Gestion des eaux pluviales",
+      "texte": [
+        "outil VRD : rétention, Caquot"
+      ],
+      "note": ""
+    },
+    {
+      "id": "s1",
+      "x": 1540.0,
+      "y": 880.0,
+      "l": 230.0,
+      "h": 80.0,
+      "etat": "en_cours",
+      "titre": "Note de calcul",
+      "texte": [
+        "charte B27, synoptique, sources"
+      ],
+      "note": "charte B27, PDF par le navigateur, 8 pages sur l'exemple"
+    },
+    {
+      "id": "p1",
+      "x": 80.0,
+      "y": 1100.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "de_cote",
+      "titre": "Systèmes siphoïdes",
+      "texte": [
+        "hors DTU (§ 1) : note du fabricant"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p2",
+      "x": 360.0,
+      "y": 1100.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "de_cote",
+      "titre": "Relevage des eaux pluviales",
+      "texte": [
+        "NF EN 12056-4, absente de la bibliothèque"
+      ],
+      "note": "décision du 2026-11-29"
+    },
+    {
+      "id": "p3",
+      "x": 640.0,
+      "y": 1100.0,
+      "l": 220.0,
+      "h": 80.0,
+      "etat": "de_cote",
+      "titre": "Récupération",
+      "texte": [
+        "cuve pour WC ou arrosage"
+      ],
+      "note": "décision du 2026-11-29"
+    },
+    {
+      "id": "p4",
+      "x": 80.0,
+      "y": 1220.0,
+      "l": 240.0,
+      "h": 80.0,
+      "etat": "de_cote",
+      "titre": "Toitures à rétention",
+      "texte": [
+        "débit de fuite : plutôt le VRD"
+      ],
+      "note": ""
+    }
+  ],
+  "textes": [
+    {
+      "id": "q1",
+      "x": 955.0,
+      "y": 1085.0,
+      "l": 800.0,
+      "h": 200.0,
+      "italique": false,
+      "lignes": [
+        "1. Une calculette côté CVC, sur la carte \"Dimensionnement Eaux pluviales\" du Hub ; le VRD reste à la Gestion des eaux pluviales.",
+        "2. Limite du lot : une sortie que l'utilisateur pose à la limite fixée par le marché.",
+        "3. Lien VRD : un texte \"Copier pour le VRD\" par sortie ; l'outil VRD ne change pas.",
+        "4. Version 1 complète : gouttières et chéneaux avec ou sans pente, chéneaux intérieurs (§ 5.3, tableau A.2) compris.",
+        "5. Relevage et récupération des eaux de pluie : de côté, textes à télécharger le jour où on les ajoute.",
+        "6. Identifiant du projet : 2026-11-29-calculette-eaux-pluviales."
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "de": "e1",
+      "vers": "e2",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e2",
+      "vers": "e3",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e3",
+      "vers": "e4",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e0",
+      "vers": "e5",
+      "libelle": "",
+      "pointille": false,
+      "points": [
+        [
+          200.0,
+          360.0
+        ]
+      ]
+    },
+    {
+      "de": "e5",
+      "vers": "e1",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e5",
+      "vers": "e2",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e5",
+      "vers": "e3",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "e5",
+      "vers": "c1",
+      "libelle": "",
+      "pointille": false,
+      "points": [
+        [
+          500.0,
+          470.0
+        ]
+      ]
+    },
+    {
+      "de": "c0",
+      "vers": "c1",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "c1",
+      "vers": "c2",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "c2",
+      "vers": "c3",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "c3",
+      "vers": "c4",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "c4",
+      "vers": "c5",
+      "libelle": "",
+      "pointille": false,
+      "points": []
+    },
+    {
+      "de": "c5",
+      "vers": "s1",
+      "libelle": "",
+      "pointille": false,
+      "points": [
+        [
+          1655.0,
+          700.0
+        ]
+      ]
+    },
+    {
+      "de": "c1",
+      "vers": "s2",
+      "libelle": "par sortie",
+      "pointille": false,
+      "points": [
+        [
+          500.0,
+          790.0
+        ],
+        [
+          1100.0,
+          790.0
+        ]
+      ]
+    },
+    {
+      "de": "s2",
+      "vers": "s4",
+      "libelle": "",
+      "pointille": true,
+      "points": []
+    },
+    {
+      "de": "s3",
+      "vers": "s1",
+      "libelle": "",
+      "pointille": false,
+      "points": [
+        [
+          530.0,
+          990.0
+        ],
+        [
+          1655.0,
+          990.0
+        ]
+      ]
+    }
+  ]
+}
