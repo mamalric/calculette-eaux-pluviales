@@ -9,7 +9,7 @@ Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le j
 ## Trois façons de piloter
 
 1. Agent qui pilote un navigateur : ouvrir `index.html`, puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.exemple()`, `B27.calculer(reseau)`, `B27.charger(reseau)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
-2. Agent qui exécute du code : télécharger `src/api_ia.js` et `src/dtu6011p3.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)`, qui rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire.
+2. Agent qui exécute du code : télécharger `src/api_ia.js`, `src/pilotage_ia.js` et `src/dtu6011p3.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)`, qui rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire.
 3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : cloner le dépôt https://github.com/mamalric/calculette-eaux-pluviales puis `claude mcp add eaux-pluviales -- node <dossier>/src/mcp_serveur.js`.
 
 ## Outils
@@ -53,3 +53,4 @@ Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `eaux_p
 - [Module des outils](src/api_ia.js): schémas, passage au moteur, calcul et résumé, page et Node
 - [Moteur NF DTU 60.11 P3](src/dtu6011p3.js): valeurs relevées dans le texte, source rappelée sur chacune
 - [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance
+- [Partie commune](src/pilotage_ia.js): window.B27, WebMCP et serveur MCP, communs aux outils B27

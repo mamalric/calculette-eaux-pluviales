@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29 (pilotage par une IA mis en commun)
+- Marius demande de mettre en commun le pilotage par une IA, que six calculettes avaient recopié de l'Eau froide.
+- Partie commune écrite : copie maîtresse `_modele/_outils/pilotage-ia/pilotage_ia.js` (avec son `LISEZMOI.md` et `copier.py`), copie identique `src/pilotage_ia.js` chargée par la page avant `src/api_ia.js` et par Node. Elle porte la forme publiée d'un outil, les actions de la page (lire, charger, restaurer, note), `window.B27` et la déclaration WebMCP, la boucle du serveur MCP (2026-07-28 et 2025-11-25), le client MCP des tests et le chemin de la copie maîtresse. Ce qui dépend du calcul reste dans `src/api_ia.js` (schéma, completer, passage au moteur, résumé, outils, description).
+- Cette calculette branchée : `src/api_ia.js` n'appelle plus que `actionsPage` et `brancherPage` de la partie commune, `src/mcp_serveur.js` tient en quelques lignes, `b27-outil.json` et `llms.txt` citent `src/pilotage_ia.js`. Un test de plus compare la copie à la copie maîtresse : 11 tests du pilotage et 20 du moteur passés. Vérifié dans le navigateur : chargement disposé seul, restauration, note, sans erreur dans la console.
+- Branchées aussi, chacune commitée dans son dépôt : Eau froide (CVC et VRD) et Eaux usées et Eaux vannes. Gaines de ventilation, Gaz et Bac à graisse gardent leur version : leurs sessions ont du travail en cours dans les mêmes fichiers.
+
 ## 2026-11-29 (carte du Hub B27)
 - À la demande de Marius, la carte plomberie "Dimensionnement Eaux pluviales" du Hub B27 passe de "à venir" en bêta, comme les autres calculettes du jour, et ouvre https://mamalric.github.io/calculette-eaux-pluviales/ : accroche et traduction anglaise réécrites d'après l'outil livré, icône pluie et mots-clés inchangés, contrôle du catalogue passé. Commit `491d1b5` du dépôt `mamalric/b27-hub`, poussé sur `dev` et `main`, vérifié sur le catalogue en ligne.
 - Carte du parcours : tuile Hub B27 notée en bêta, régénérée sans alerte.

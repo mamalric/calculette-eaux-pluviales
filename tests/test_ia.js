@@ -5,33 +5,16 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const { spawn } = require("child_process");
 const IA = require("../src/api_ia.js");
 const D = require("../src/dtu6011p3.js");
 let n = 0;
 async function test(nom, f) { await f(); n++; console.log("ok -", nom); }
 const proche = (a, b, tol, m) => assert.ok(Math.abs(a - b) <= tol, `${m || ""} ${a} attendu ${b}`);
 
-// Client MCP minimal : un message JSON par ligne, réponse retrouvée par son id.
-function client() {
-  const p = spawn(process.execPath, [path.join(__dirname, "..", "src", "mcp_serveur.js")], { stdio: ["pipe", "pipe", "pipe"] });
-  let tampon = "", id = 0;
-  const attente = {}, recus = [];
-  p.stdout.setEncoding("utf8");
-  p.stdout.on("data", d => {
-    tampon += d; let i;
-    while ((i = tampon.indexOf("\n")) >= 0) {
-      const m = JSON.parse(tampon.slice(0, i)); tampon = tampon.slice(i + 1); recus.push(m);
-      if (attente[m.id]) { attente[m.id](m); delete attente[m.id]; }
-    }
-  });
-  return {
-    demander: (method, params) => new Promise(ok => { const k = ++id; attente[k] = ok; p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: k, method, ...(params ? { params } : {}) }) + "\n"); }),
-    notifier: method => p.stdin.write(JSON.stringify({ jsonrpc: "2.0", method }) + "\n"),
-    fermer: () => new Promise(ok => { p.on("exit", code => ok({ code, recus })); p.stdin.end(); })
-  };
-}
-const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" } };
+// Client MCP et en-tête _meta de la partie commune des outils B27 (src/pilotage_ia.js).
+const C = require("../src/pilotage_ia.js");
+const client = () => C.clientMCP(path.join(__dirname, "..", "src", "mcp_serveur.js"));
+const META = C.META_MCP;
 const OUTILS_PARTOUT = ["eaux_pluviales_catalogue", "eaux_pluviales_exemple", "eaux_pluviales_calculer"];
 
 (async () => {
@@ -109,6 +92,11 @@ const OUTILS_PARTOUT = ["eaux_pluviales_catalogue", "eaux_pluviales_exemple", "e
     const c = IA.catalogue();
     assert.strictEqual(c.gouttieres_tableau2.length, D.GOUTTIERES.length);
     assert.strictEqual(c.intensite_ls_m2.metropole, 0.05);
+  });
+  await test("partie commune : copie identique à la copie maîtresse des outils B27", () => {
+    const m = C.copieMaitresse();
+    if (!m) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
+    assert.ok(fs.readFileSync(m).equals(fs.readFileSync(path.join(__dirname, "..", "src", "pilotage_ia.js"))), "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
   });
   await test("b27-outil.json à jour (node src/mcp_serveur.js --description > b27-outil.json)", () => {
     const publie = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "b27-outil.json"), "utf8"));

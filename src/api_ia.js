@@ -10,8 +10,9 @@
   "use strict";
   const enNode = typeof module !== "undefined" && module.exports;
   const D = (racine && racine.DTU6011P3) || (enNode ? require("./dtu6011p3.js") : null);
+  const C = (racine && racine.PILOTAGE_IA) || (enNode ? require("./pilotage_ia.js") : null);   // partie commune du pilotage par une IA
 
-  const CONVENTION = "b27-outil 1";
+  const CONVENTION = C.CONVENTION;
   const OUTIL = {
     id: "calculette-eaux-pluviales",
     nom: "Calculette Eaux pluviales",
@@ -416,8 +417,7 @@
     ];
   }
 
-  // Forme publiée (b27-outil.json, tools/list) : sans la fonction executer.
-  const publie = o => ({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema, lieu: o.lieu, annotations: { readOnlyHint: o.lecture, ...(o.lecture ? {} : { destructiveHint: false }), idempotentHint: true, openWorldHint: false } });
+  const publie = C.publie;   // forme publiée (b27-outil.json, tools/list), sans executer
 
   function description() {
     return {
@@ -425,6 +425,7 @@
       pages: [{ url: OUTIL.url + "index.html", volet: "cvc", titre: "Dimensionnement Eaux pluviales", api: "window.B27", webmcp: true }],
       moteurs: [
         { fichier: "src/api_ia.js", global: "B27_IA", node: "require('./src/api_ia.js')", role: "outils, schémas, passage au moteur, calcul et résumé" },
+        { fichier: "src/pilotage_ia.js", global: "PILOTAGE_IA", node: "require('./src/pilotage_ia.js')", role: "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)" },
         { fichier: "src/dtu6011p3.js", global: "DTU6011P3", node: "require('./src/dtu6011p3.js')", role: "moteur NF DTU 60.11 P3 et NF EN 12056-3" }
       ],
       mcp: { transport: "stdio", commande: "node src/mcp_serveur.js", versions: ["2026-07-28", "2025-11-25"] },
@@ -432,97 +433,30 @@
     };
   }
 
-  /* ------------------------------------------------------------------ actions de la page
-     À partir de ce que la page fournit : reseau(), resultat(), installer(r, disposer) qui
-     remplace le réseau affiché (et le dispose) et rend le nombre de coudes ajoutés, pret(),
-     affaire(champs), note() qui rend la NoteB27, cle (stockage local), versionTrace. */
-  function actionsPage(page) {
-    const AVANT = page.cle + "_avant_ia";
-    const courant = c => page.resultat() ? calculerPage(page.reseau(), c) : null;
-    const sansXY = r => r.noeuds.some(n => !num(n.x) || !num(n.y));
-    const garder = () => { try { localStorage.setItem(AVANT, JSON.stringify(page.reseau())); } catch (e) { /* stockage indisponible */ } };
-    return {
-      lire: () => ({ reseau: copie(page.reseau()), resume: courant() }),
-      charger: ({ reseau } = {}) => {
-        if (!reseau || typeof reseau !== "object") return { ok: false, erreurs: ["reseau manquant."] };
-        const c = completer(reseau);
-        if (c.erreurs.length) return { ok: false, erreurs: c.erreurs, completions: c.ajouts };
-        const r = c.reseau, disposer = sansXY(r);
-        if (!disposer && r.trace == null) r.trace = page.versionTrace;
-        garder();
-        const coudes = page.installer(r, disposer) || 0;
-        return { ok: true, ...(disposer ? { disposition: "automatique" } : {}),
-          ...(coudes ? { coudes_ajoutes: coudes, remarque: `${coudes} coude${coudes > 1 ? "s" : ""} ajouté${coudes > 1 ? "s" : ""} au tracé : tronçon${coudes > 1 ? "s" : ""} horizonta${coudes > 1 ? "ux" : "l"} de longueur nulle au pied de la descente, compté${coudes > 1 ? "s" : ""} en collecteur.` } : {}),
-          resume: courant(c) };
-      },
-      restaurer: () => {
-        let r = null;
-        try { r = JSON.parse(localStorage.getItem(AVANT) || "null"); } catch (e) { r = null; }
-        if (!r || !Array.isArray(r.noeuds)) return { ok: false, erreurs: ["Aucun réseau à restaurer."] };
-        garder();   // le réseau remplacé devient à son tour récupérable
-        page.installer(r, false);
-        return { ok: true, resume: courant() };
-      },
-      note: (o = {}) => {
-        if (!page.pret()) return { ok: false, erreurs: ["Rien à mettre dans la note : chargez d'abord un réseau sans erreur, avec une entrée d'eau reliée à une sortie."] };
-        if (o.affaire && typeof o.affaire === "object") page.affaire(o.affaire);
-        const n = page.note(), html = n.html(), sortie = o.sortie || "ouvrir";
-        const fichier = ((n.numero ? "NDC " + n.numero + " - " : "") + n.titre + " - IND " + ((n.a && n.a.indice) || "0") + ".html").replace(/[\\/:*?"<>|]+/g, "_");
-        if (sortie === "ouvrir") n.ouvrir();
-        else if (sortie === "telecharger") {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = fichier;
-          a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        }
-        return { ok: true, sortie, titre: n.titre, fichier, octets: html.length, sommaire: (n.toc || []).map(t => t[2]), ...(sortie === "html" ? { html } : {}) };
-      }
-    };
-  }
-  // Résumé du réseau de la page : même calcul qu'un agent (completer, puis versMoteur).
-  function calculerPage(reseau, c) {
-    const x = calculer(reseau);
-    if (c && c.ajouts) x.resume.completions = [...new Set([...c.ajouts, ...x.resume.completions])];
-    return x.resume;
-  }
-
   /* ------------------------------------------------------------------ dans la page
-     Pose window.B27 (même interface sur toutes les calculettes B27) et déclare les outils en
-     WebMCP quand le navigateur le propose (document.modelContext, ou navigator.modelContext des
-     premières versions de Chrome et Edge). */
+     Actions de la page (lire, charger, restaurer, note), window.B27 et WebMCP : partie commune
+     (src/pilotage_ia.js). La page fournit reseau(), resultat(), installer(r, disposer), pret(),
+     affaire(champs), note(), cle et versionTrace. */
+  function actionsPage(page) {
+    return C.actionsPage({ page, completer, cle: "reseau",
+      // résumé du réseau de la page : même calcul qu'un agent (completer, puis versMoteur)
+      resumer: (reseau, res, c) => {
+        const x = calculer(reseau);
+        if (c && c.ajouts) x.resume.completions = [...new Set([...c.ajouts, ...x.resume.completions])];
+        return x.resume;
+      },
+      messages: {
+        coudes: n => `${n} coude${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} au tracé : tronçon${n > 1 ? "s" : ""} horizonta${n > 1 ? "ux" : "l"} de longueur nulle au pied de la descente, compté${n > 1 ? "s" : ""} en collecteur.`,
+        noteVide: () => ["Rien à mettre dans la note : chargez d'abord un réseau sans erreur, avec une entrée d'eau reliée à une sortie."]
+      } });
+  }
   function brancherPage(page) {
-    const actions = actionsPage(page);
-    const liste = [...outils(), ...outilsPage().map(o => ({ ...o, executer: actions[o.name.slice(P.length)] }))];
-    const parNom = Object.fromEntries(liste.map(o => [o.name, o]));
-    const appeler = async (nom, entree) => {
-      const o = parNom[nom];
-      if (!o) throw new Error(`Outil ${nom} inconnu ici. Outils de la page : ${liste.map(x => x.name).join(", ")}.`);
-      return o.executer(entree || {});
-    };
-    racine.B27 = {
-      convention: CONVENTION, outil: OUTIL, volet: "cvc",
+    return C.brancherPage({
+      outil: OUTIL, prefixe: P, cle: "reseau", volet: "cvc", decrire: description,
+      outils: outils(), outilsPage: outilsPage(), actions: actionsPage(page),
       aide: "Calculette Eaux pluviales pilotable : B27.outils() liste les outils, B27.appeler(nom, entree) en lance un ; raccourcis B27.exemple(), B27.calculer(reseau), B27.charger(reseau), B27.lire(), B27.restaurer(), B27.note(). Description complète : B27.decrire() ou b27-outil.json à la racine du site.",
-      decrire: description,
-      outils: () => liste.map(publie),
-      appeler,
-      catalogue,
-      exemple,
-      calculer: reseau => calculer(reseau).resume,
-      lire: () => actions.lire({}),
-      charger: reseau => actions.charger({ reseau }),
-      restaurer: () => actions.restaurer({}),
-      note: options => actions.note(options || {})
-    };
-    const mc = (typeof document !== "undefined" && document.modelContext) || (typeof navigator !== "undefined" && navigator.modelContext);
-    let declares = 0;
-    if (mc && typeof mc.registerTool === "function") for (const o of liste) {
-      try {
-        mc.registerTool({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema,
-          annotations: { readOnlyHint: o.lecture }, execute: async entree => appeler(o.name, entree) });
-        declares++;
-      } catch (e) { /* outil déjà déclaré, ou interface différente : window.B27 reste disponible */ }
-    }
-    racine.B27.webmcp = declares;
-    return racine.B27;
+      raccourcis: { catalogue, exemple, calculer: reseau => calculer(reseau).resume }
+    });
   }
 
   const API = { CONVENTION, OUTIL, schema, completer, typeTroncon, entreeMoteur, versMoteur, resume, calculer, exemple, catalogue,
