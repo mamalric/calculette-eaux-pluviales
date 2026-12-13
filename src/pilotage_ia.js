@@ -128,8 +128,9 @@
      clients actuels, l'ancienne poignée de main initialize (2025-11-25 et avant). Un message JSON
      par ligne sur stdin et stdout ; rien d'autre sur stdout ; journal sur stderr ; fin à la
      fermeture de stdin. "--description" écrit la description publiée (b27-outil.json).
-     o : outil (OUTIL), outils (tous : seuls ceux de lieu "partout" sont servis), instructions,
-     description (fonction), etiquette du journal. */
+     o : outil (OUTIL), outils (tous : seuls ceux de lieu "partout" sont servis ; leur executer peut
+     rendre une promesse, attendue avant de répondre), instructions, description (fonction),
+     etiquette du journal. */
   const MCP_NOUVELLE = "2026-07-28";
   const MCP_ANCIENNES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
   const CLE_VERSION = "io.modelcontextprotocol/protocolVersion";
@@ -144,6 +145,17 @@
     const journal = (...m) => process.stderr.write(`[${o.etiquette || o.outil.id}] ` + m.join(" ") + "\n");
     const envoyer = m => process.stdout.write(JSON.stringify(m) + "\n");
     const erreur = (id, code, message, data) => envoyer({ jsonrpc: "2.0", id, error: { code, message, ...(data ? { data } : {}) } });
+    /* Appels d'outils asynchrones en cours. Leur réponse part quand la promesse est tenue, sans
+       retenir les requêtes suivantes (le client retrouve chaque réponse par son id) ; tout le reste,
+       outils synchrones compris, répond aussitôt, dans l'ordre des requêtes. La fermeture de stdin
+       attend ces réponses avant de finir. */
+    const enCours = new Set();
+    const attendre = (m, promesse) => {
+      const suivi = promesse
+        .catch(e => { journal("erreur", (e && (e.stack || e.message)) || String(e)); erreur(m.id, -32603, "Erreur interne."); })
+        .finally(() => enCours.delete(suivi));
+      enCours.add(suivi);
+    };
 
     function traiter(m) {
       if (!m || typeof m !== "object" || m.jsonrpc !== "2.0" || typeof m.method !== "string") {
@@ -173,13 +185,21 @@
         case "tools/call": {
           const x = PAR_NOM[p.name];
           if (!x) return erreur(m.id, -32602, `Outil inconnu : ${p.name}. Outils : ${OUTILS.map(y => y.name).join(", ")}.`);
-          try {
-            const r = x.executer(p.arguments || {});
+          const rendre = r => {
             const invalide = r && Array.isArray(r.erreurs) && r.erreurs.length > 0 && r.conforme === false && /invalide/.test(r.verdict || "");
             return repondre({ content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: invalide });
+          };
+          const echouer = e => {
+            journal("erreur", p.name, (e && (e.stack || e.message)) || String(e));
+            return repondre({ content: [{ type: "text", text: `Échec de ${p.name} : ${(e && e.message) || String(e)}` }], isError: true });
+          };
+          try {
+            const r = x.executer(p.arguments || {});
+            // outil asynchrone (il rend une promesse) : réponse envoyée quand elle est tenue
+            if (r && typeof r.then === "function") return attendre(m, (async () => { try { return rendre(await r); } catch (e) { return echouer(e); } })());
+            return rendre(r);
           } catch (e) {
-            journal("erreur", p.name, e.stack || e.message);
-            return repondre({ content: [{ type: "text", text: `Échec de ${p.name} : ${e.message}` }], isError: true });
+            return echouer(e);
           }
         }
         default:
@@ -200,7 +220,11 @@
         try { traiter(m); } catch (e) { journal("erreur", e.stack || e.message); if (m && m.id != null) erreur(m.id, -32603, "Erreur interne."); }
       }
     });
-    process.stdin.on("end", () => process.exit(0));
+    process.stdin.on("end", () => {
+      if (!enCours.size) return process.exit(0);
+      // réponses d'outils asynchrones encore attendues : les envoyer, puis finir une fois stdout vidé
+      Promise.allSettled([...enCours]).then(() => process.stdout.write("", () => process.exit(0)));
+    });
     journal(`prêt (${OUTILS.length} outils, MCP ${MCP_NOUVELLE} et ${MCP_ANCIENNES[0]})`);
   }
 
