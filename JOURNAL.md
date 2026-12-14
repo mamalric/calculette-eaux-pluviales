@@ -2,6 +2,11 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-14 (charte séparée des réglages propres)
+
+- Demande de Marius, pour qu'un changement de la charte touche toutes les applications d'une commande : `src/style.css`, `src/charte.js` et `src/reseau.css` sont des copies identiques de `_modele/_outils/charte/`, à ne plus modifier ici. Les règles propres sont dans la feuille de l'outil, ses icônes dans `src/icones.js`. Le choix clair ou sombre est commun à tous les outils.
+- Apparence inchangée (style calculé de chaque élément comparé avant et après).
+
 ## 2026-12-14 (boutons en icônes, publiés)
 
 - Demande de Marius pour toute la série : Ouvrir, Enregistrer, Synthèse et Note de calcul réduits à leur icône (nom au survol), plus de rotation au survol, icône processeur et IA à quatre états pour le pilotage quand la page est reliée.

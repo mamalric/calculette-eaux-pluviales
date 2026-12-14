@@ -1,4 +1,7 @@
-/* Charte des outils B27, reprise telle quelle de la Gestion des eaux pluviales (Calculette AS), elle-même reprise du Dimensionnement des chaussées et de la Calculette ECS : palette papier et encre, primaire olive #7da32f, clair par défaut, sombre via [data-theme="dark"], pile Inter. Ne pas la modifier ici pour ce seul outil. */
+/* Charte des outils B27 : palette papier et encre, primaire olive #7da32f, clair par défaut, sombre via [data-theme="dark"], pile Inter.
+   Copie maîtresse dans _modele/_outils/charte/ ; chaque outil en porte une copie identique, src/style.css (python copier.py <dossier>).
+   Ne pas modifier une copie : modifier la maîtresse, puis recopier. Ce qui est propre à un outil va dans son fichier src/<outil>.css,
+   chargé après celui-ci et écrit avec les variables ci-dessous. Lignées : Calculette ECS, Dimensionnement des chaussées, Calculette AS, calculettes de réseau. */
 :root{
   color-scheme: light;
   --fond:#eef0ed;--papier:#ffffff;--papier-2:#f4f6f3;--papier-3:#e8ebe6;--champ:#ffffff;--champ-actif:#ffffff;
@@ -203,8 +206,9 @@ textarea.synthese{width:100%;min-height:260px;font:12.5px/1.5 ui-monospace,Conso
 footer.pied{padding:0 22px 26px;max-width:1440px;margin:0 auto;font-size:12px;color:var(--discret);line-height:1.6}
 footer.pied div + div{margin-top:4px}
 
-/* ---- Propre aux calculettes Eau froide : champs sans type, synoptique, panneau de sélection, résultats.
-   Couleurs et formes tirées des variables de la charte ci-dessus. */
+/* ---- Composants communs : champs sans type, interrupteurs, champ, case, vide, bouton danger, intertitre de panneau,
+   chiffres clés, tableau de résultats, alertes, hypothèses, cartes de choix, impression, alignement des champs.
+   Repris tels quels du bloc des calculettes de réseau, où ils sont identiques dans toutes les copies au 13/12/2026. */
 input:not([type]),textarea{font:inherit;padding:7px 10px;border:1px solid var(--ligne);border-radius:var(--rayon-s);background-color:var(--champ);color:var(--encre);width:100%;min-width:0;transition:border-color var(--vitesse),background-color var(--vitesse),box-shadow var(--vitesse)}
 textarea{resize:vertical}
 input:not([type]):focus,textarea:focus{outline:none;border-color:var(--primaire);background-color:var(--champ-actif);box-shadow:0 0 0 3px var(--anneau)}
@@ -223,41 +227,6 @@ input[type=checkbox]:hover{filter:brightness(.97)}
 .btn.danger:hover{background:var(--haute-fond)}
 .panel h3{margin:16px 0 8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--discret)}
 .panel h3:first-child{margin-top:0}
-.grille.synoptique{grid-template-columns:minmax(0,1fr) 340px}
-@media (max-width: 980px){ .grille.synoptique{grid-template-columns:minmax(0,1fr)} }
-table.etages td{padding:4px 4px;text-align:left}
-table.etages td:last-child{width:110px}
-
-.outils{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.outils .aide{font-size:12px;color:var(--discret)}
-#synoptique{width:100%;height:min(64vh,600px);min-height:360px;display:block;background:var(--papier);border:1px solid var(--ligne);border-radius:var(--rayon-s);touch-action:none;user-select:none;cursor:grab}
-#synoptique[data-mode="groupe"],#synoptique[data-mode="noeud"]{cursor:copy}
-#synoptique[data-mode="relier"]{cursor:crosshair}
-#synoptique .bande{fill:var(--papier-2)} #synoptique .bande.b2{fill:var(--papier)}
-#synoptique .plancher{stroke:var(--ligne);stroke-width:1}
-#synoptique .niveau-nom{font-size:11px;fill:var(--discret);font-weight:600}
-#synoptique .troncon .trace{fill:none;stroke:var(--froid);stroke-width:2.4;stroke-linejoin:round}
-#synoptique .troncon .prise{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
-#synoptique .troncon.moyenne .trace{stroke:var(--moyenne)}
-#synoptique .troncon.haute .trace{stroke:var(--haute);stroke-dasharray:6 3}
-#synoptique .troncon.choisi .trace{stroke-width:4.5}
-#synoptique .etiquette{font-size:10px;fill:var(--encre-2);paint-order:stroke;stroke:var(--papier);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
-#synoptique .etiquette .fort{font-weight:700;fill:var(--encre)}
-#synoptique .lien-provisoire{fill:none;stroke:var(--primaire);stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}
-#synoptique .noeud{cursor:pointer}
-#synoptique .noeud .forme{fill:var(--papier);stroke:var(--froid);stroke-width:2}
-#synoptique .noeud.type-noeud .forme{fill:var(--froid)}
-#synoptique .noeud .prise{fill:transparent}
-#synoptique .noeud.type-source .forme{fill:var(--primaire);stroke:var(--primaire)}
-#synoptique .noeud .lettre{font-size:13px;font-weight:800;fill:var(--sur-primaire);pointer-events:none}
-#synoptique .noeud .nom{font-size:11px;font-weight:700;fill:var(--encre);pointer-events:none}
-#synoptique .noeud .nom.petit{font-size:10px;font-weight:600;fill:var(--encre-2)}
-#synoptique .noeud .resume{font-size:9.5px;fill:var(--encre-2);pointer-events:none}
-#synoptique .noeud .info{font-size:9.5px;fill:var(--froid);font-weight:600;pointer-events:none}
-#synoptique .noeud.haute .forme{stroke:var(--haute)} #synoptique .noeud.haute .info{fill:var(--haute)}
-#synoptique .noeud.moyenne .forme{stroke:var(--moyenne)} #synoptique .noeud.moyenne .info{fill:var(--moyenne)}
-#synoptique .noeud.choisi .forme{stroke-width:3.5;filter:drop-shadow(0 0 3px var(--anneau))}
-#synoptique .noeud.depart .forme{stroke-dasharray:3 2;stroke-width:3}
 
 .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .chiffre{background:var(--papier-2);border:1px solid var(--ligne-2);border-radius:var(--rayon-s);padding:9px 12px}
@@ -269,14 +238,12 @@ table.res td.g,table.res th.g{text-align:left}
 table.res tr.clic{cursor:pointer} table.res tr.clic:hover td{background:var(--papier-2)}
 table.res tr.choisi td{background:var(--primaire-fond);color:var(--primaire-encre)}
 table.res td.haute{color:var(--haute);font-weight:700} table.res td.moyenne{color:var(--moyenne);font-weight:700}
-#selRes table.res td{white-space:normal;text-align:left;vertical-align:top}
-#selRes table.res td:first-child{color:var(--encre-2);width:46%}
+table.res tr.tot td{font-weight:700;background:var(--papier-2)}
 .alertes{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px}
 .alertes li{font-size:12.5px;line-height:1.5;padding:8px 12px;border-radius:var(--rayon-s);border:1px solid}
 .alertes li.haute{background:var(--haute-fond);border-color:var(--haute);color:var(--haute)}
 .alertes li.moyenne{background:var(--note-fond);border-color:var(--note-bord);color:var(--encre-2)}
 .alertes li.ok{background:var(--primaire-fond);border-color:var(--primaire-bord);color:var(--primaire-encre)}
-.alertes li .source{opacity:.75;font-size:11.5px}
 .hyp{font-size:12.5px;color:var(--encre-2);padding-left:18px;margin:6px 0 0;line-height:1.55}
 .choix-outil{display:block;color:inherit}
 .choix-outil:hover{text-decoration:none}
@@ -287,125 +254,4 @@ table.res td.haute{color:var(--haute);font-weight:700} table.res td.moyenne{colo
 
 /* Champs alignés : dans une grille, l'intitulé reste en haut et le champ en bas, même quand un intitulé passe sur deux lignes */
 .grid2 > .fld,.grid3 > .fld{justify-content:space-between}
-/* Panneau de sélection : compact, reste à côté du synoptique et défile seul (hauteur de l'en-tête mesurée par charte.js) */
-.grille.synoptique > div:last-child > .panel{position:sticky;top:calc(var(--haut-entete, 0px) + 14px);max-height:calc(100vh - var(--haut-entete, 0px) - 28px);display:flex;flex-direction:column}
-.grille.synoptique > div:last-child > .panel > .body{overflow:auto;padding:0}
-@media (max-width: 980px){ .grille.synoptique > div:last-child > .panel{position:static;max-height:none} }
-.sel-bloc{padding:14px 16px;border-bottom:1px solid var(--ligne-2)}
-.sel-bloc h3{margin:0 0 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.sel-de{font-weight:400;text-transform:none;letter-spacing:0;color:var(--discret);font-size:12px}
-#panneau > .vide{padding:0 16px} #panneau > .vide:first-child{padding-top:14px}
-#panneau > .btn.danger{margin:12px 16px 16px}
-#selRes dl.det{margin-top:10px}
-
-/* Appareils du logement : compteur moins / plus pour ceux présents, puces pour ajouter les autres */
-.app-liste{display:flex;flex-direction:column}
-.app-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--ligne-2);font-size:13px}
-.app-ligne:last-child{border-bottom:none}
-.app-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.compteur{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:var(--rayon-s);background:var(--papier-3);flex:none}
-.compteur button{width:26px;height:26px;border:none;border-radius:5px;background:transparent;color:var(--encre-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color var(--vitesse),color var(--vitesse)}
-.compteur button:hover{background:var(--papier);color:var(--primaire-encre)}
-.compteur input[type=number]{width:40px;padding:3px 0;border:none;border-radius:5px;background:var(--papier);text-align:center;font-weight:700;-moz-appearance:textfield;appearance:textfield}
-.compteur input::-webkit-inner-spin-button,.compteur input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.compteur input:focus{box-shadow:0 0 0 2px var(--anneau)}
 .case{align-items:center}
-
-/* Pictogrammes des appareils et bibliothèque (fenêtre "Ajouter un appareil") */
-.app-ligne{justify-content:flex-start}
-.app-ligne .compteur{margin-left:auto}
-.app-ico{display:inline-flex;color:var(--froid);flex:none}
-.app-ajout{margin-top:12px}
-.bibli-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.app-carte{position:relative}
-.app-choix{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 12px;border:1px solid var(--ligne);border-radius:var(--rayon);background:var(--papier);color:var(--encre);font:inherit;text-align:center;cursor:pointer;transition:background-color var(--vitesse),border-color var(--vitesse),transform var(--vitesse)}
-.app-choix:hover{border-color:var(--primaire-bord);background:var(--primaire-fond)}
-.app-choix:active{transform:scale(.97)}
-.app-carte.pris .app-choix{border-color:var(--primaire);background:var(--primaire-fond)}
-.app-carte-nom{font-size:12.5px;font-weight:600;line-height:1.3}
-.app-carte-det{font-size:11px;color:var(--discret);font-variant-numeric:tabular-nums}
-.app-nb{position:absolute;top:7px;right:7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--primaire);color:var(--sur-primaire);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.app-moins{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;border:1px solid var(--primaire-bord);background:var(--papier);color:var(--primaire-encre);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.app-moins:hover{background:var(--haute-fond);border-color:var(--haute);color:var(--haute)}
-
-/* Élément sélectionné dans le synoptique : olive de la charte, plus épais, avec un halo, quel que soit son état (alerte comprise) */
-#synoptique .troncon.choisi .trace{stroke:var(--primaire);stroke-width:5;stroke-dasharray:none;filter:drop-shadow(0 0 4px var(--anneau)) drop-shadow(0 0 2px var(--anneau))}
-#synoptique .noeud.choisi .forme{stroke:var(--primaire);stroke-width:3.5;filter:drop-shadow(0 0 4px var(--anneau)) drop-shadow(0 0 2px var(--anneau))}
-#synoptique .noeud.choisi:not(.type-noeud):not(.type-source) .forme{fill:var(--primaire-fond)}
-#synoptique .noeud.choisi.type-noeud .forme{fill:var(--primaire)}
-#synoptique .noeud.choisi .info{fill:var(--primaire-encre)}
-/* La zone de dessin prend le focus pour les touches Suppr et Échap : pas de cadre de focus autour d'elle */
-#synoptique:focus,#synoptique:focus-visible{outline:none}
-
-/* Réseau défavorisé : halo ambre sous le tracé jusqu'au point le plus défavorisé */
-#synoptique .troncon.critique .trace{stroke-width:3.6;filter:drop-shadow(0 0 2px var(--moyenne)) drop-shadow(0 0 4px var(--moyenne))}
-#synoptique .noeud.critique .forme{stroke-width:3;filter:drop-shadow(0 0 3px var(--moyenne)) drop-shadow(0 0 5px var(--moyenne))}
-#synoptique .troncon.choisi.critique .trace{filter:drop-shadow(0 0 4px var(--anneau)) drop-shadow(0 0 2px var(--anneau))}
-.outils #bCritique{margin-left:auto;order:3}
-.outils #bCritique[aria-pressed="true"]{background:var(--moyenne-fond);border-color:var(--note-bord);color:var(--moyenne)}
-.cascade{display:block;height:auto}
-table.res tr.tot td{font-weight:700;background:var(--papier-2)}
-
-/* Synoptique décrit (et non dessiné) : barre d'ajout sur la sélection, pas de déplacement d'élément */
-.outils .ajouts{display:flex;gap:6px;flex-wrap:wrap}
-.outils .ajouts .btn.inactif{opacity:.45;cursor:not-allowed}
-.outils .aide{flex-basis:100%;order:4}
-#synoptique .noeud,#synoptique .troncon{cursor:pointer}
-
-/* Tracé à angle droit : outil Tracer, aperçu, grille, couleurs d'affichage */
-#synoptique[data-mode="tracer"]{cursor:crosshair}
-#synoptique .grille{stroke:var(--discret);stroke-width:1.6;stroke-linecap:round;opacity:.35;pointer-events:none}
-#synoptique .apercu{fill:none;stroke:var(--primaire);stroke-width:2.4;stroke-dasharray:5 4;pointer-events:none}
-#synoptique .apercu-point{fill:var(--primaire);pointer-events:none}
-#synoptique .apercu.ko{stroke:var(--haute)} #synoptique .apercu-point.ko{fill:var(--haute)}
-#synoptique .noeud.conflit .forme{stroke:var(--haute);stroke-dasharray:4 3}
-#synoptique .troncon.colore .trace{stroke-width:3}
-.outils .affichage{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--encre-2);margin-left:auto}
-.outils .affichage select{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--ligne);border-radius:var(--rayon-s);background:var(--papier);color:var(--encre)}
-.outils .btn.inactif{opacity:.45;cursor:not-allowed}
-.legende-syn{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--encre-2);min-height:18px;align-items:center}
-.legende-syn .item-leg{display:inline-flex;align-items:center;gap:6px}
-.pastille-leg{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.legende-syn .item-leg .pastille-leg{margin-right:0}
-
-/* Sélection visible quelle que soit la couleur ; anomalies d'un ancien tracé ; dégradé */
-#synoptique .troncon .halo{fill:none;stroke:var(--primaire);stroke-width:13;stroke-linecap:round;opacity:.28;pointer-events:none}
-#synoptique .troncon.choisi .trace{stroke-width:5}
-#synoptique .troncon.anomalie .trace{stroke-dasharray:5 3}
-#synoptique .noeud.conflit .forme{stroke:var(--haute);stroke-dasharray:4 3;stroke-width:2.5}
-.barre-degrade{display:inline-block;width:120px;height:8px;border-radius:4px;margin:0 8px;vertical-align:middle}
-
-/* Bâtiments : cadre de ce que dessert chaque entrée de bâtiment */
-#synoptique .cadre-bat{fill:none;stroke:var(--primaire);stroke-width:1.2;stroke-dasharray:6 4;opacity:.7}
-#synoptique .nom-bat{font-size:12px;font-weight:700;fill:var(--primaire)}
-.vue-bat{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--discret)}
-.vue-bat select{width:auto;padding:4px 8px}
-
-/* Bandes de niveau : poignée du bord haut pour agrandir la bande */
-#synoptique .poignee-niv{cursor:ns-resize}
-#synoptique .prise-niv{fill:transparent}
-#synoptique .grip-niv{stroke:var(--discret);stroke-width:1.4;opacity:.55;pointer-events:none}
-#synoptique .poignee-niv:hover .prise-niv{fill:var(--primaire);fill-opacity:.18}
-#synoptique .poignee-niv:hover .grip-niv{opacity:1;stroke:var(--primaire)}
-/* Appareil seul : pictogramme au trait dans sa boîte */
-#synoptique .picto{fill:none;stroke:var(--froid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#synoptique .picto text{fill:var(--froid);stroke:none}
-/* Valeur déduite, non saisissable */
-.valeur-fixe{font-size:13px;color:var(--encre-2);padding:7px 0;border-bottom:1px dashed var(--ligne)}
-/* Matériaux en vignettes */
-.mat-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
-.mat-carte img.tube-3d{width:104px;height:60px;object-fit:contain;border-radius:6px;background:linear-gradient(180deg,#d5dde3 0%,#bfcad2 62%,#aebbc4 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.mat-grille.large{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
-.mat-carte{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border:1px solid var(--ligne);border-radius:var(--rayon-s);background:var(--papier);color:var(--encre);cursor:pointer;font:inherit;text-align:center}
-.mat-carte:hover{border-color:var(--primaire-bord)}
-.mat-carte[aria-pressed="true"]{border-color:var(--primaire);box-shadow:0 0 0 2px var(--primaire-fond);background:var(--primaire-fond)}
-.mat-carte .tube-3d{display:block}
-.mat-nom{font-size:11.5px;font-weight:600;line-height:1.25}
-.mat-det{font-size:10.5px;color:var(--discret)}
-/* Alertes de l'élément sélectionné */
-.sel-alertes{margin:0 0 10px}
-.sel-alertes[hidden]{display:none}
-
-/* Bibliothèque : rendu réaliste de chaque appareil */
-.app-choix img.app-rendu{width:124px;height:104px;object-fit:contain;display:block;border-radius:8px;background:linear-gradient(180deg,#d5dde3 0%,#bfcad2 62%,#aebbc4 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.app-choix{padding-top:8px}
