@@ -800,6 +800,8 @@
 
   const APROPOS = {
     versions: [
+      { v: "v2", date: "2026-12-14", titre: "Boutons en icônes",
+        texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
       { v: "v1", date: "2026-11-29", titre: "Première version",
         texte: "Eaux pluviales du bâtiment saisies sur un synoptique par niveaux, de la sortie vers le VRD aux entrées d'eau des toitures : EEP de terrasse, gouttières, chéneaux extérieurs et intérieurs, descentes, collecteurs, trop-pleins. Débits, diamètres choisis ou contrôlés selon le NF DTU 60.11 P3 et la NF EN 12056-3, implantation des terrasses (DTU 43.1), sorties à transmettre au VRD, synthèse à copier et enregistrement du réseau." }
     ],

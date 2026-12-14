@@ -2,6 +2,11 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-14 (boutons en icônes, publiés)
+
+- Demande de Marius pour toute la série : Ouvrir, Enregistrer, Synthèse et Note de calcul réduits à leur icône (nom au survol), plus de rotation au survol, icône processeur et IA à quatre états pour le pilotage quand la page est reliée.
+- Tests passés ; publiés sur sa demande.
+
 ## 2026-12-14 (partie commune du pilotage par une IA)
 
 - Correction : le serveur MCP annonçait `cacheScope` "global", valeur que Claude Code refuse, et aucun outil ne se chargeait. Passé à "public".

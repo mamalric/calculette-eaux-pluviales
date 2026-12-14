@@ -167,13 +167,23 @@
      Côté page. o : port, outil (id), noms (outils servis), lecture(nom), appeler(nom, entree),
      bouton (élément <button> vide de l'en-tête), surCommande(nom, resultat). */
   const ETATS_PONT = {
-    eteint: ["Pilotage IA", "Laisser une session Claude ou Codex de ce poste lire et modifier la saisie de cette page. La session reçoit alors ce que vous avez saisi."],
-    attente: ["IA : en attente", "Aucune session Claude ou Codex ne répond sur ce poste pour l'instant ; la page se connectera dès qu'une session démarre. Cliquer pour arrêter."],
-    connecte: ["IA : connectée", "Une session IA de ce poste peut lire et modifier la saisie de cette page. Cliquer pour arrêter."],
-    bloque: ["IA : bloquée", "Le navigateur refuse à ce site l'accès aux applications de cet appareil : l'autoriser dans les réglages du site, puis recharger la page."]
+    eteint: ["Pilotage IA : éteint", "Laisser une session Claude ou Codex de ce poste lire et modifier la saisie de cette page. La session reçoit alors ce que vous avez saisi."],
+    attente: ["Pilotage IA : en attente", "Aucune session Claude ou Codex ne répond sur ce poste pour l'instant ; la page se connectera dès qu'une session démarre. Cliquer pour arrêter."],
+    connecte: ["Pilotage IA : connecté", "Une session IA de ce poste peut lire et modifier la saisie de cette page. Cliquer pour arrêter."],
+    bloque: ["Pilotage IA : bloqué", "Le navigateur refuse à ce site l'accès aux applications de cet appareil : l'autoriser dans les réglages du site, puis recharger la page."]
   };
-  const STYLE_PONT = ".b27-point{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;margin-right:2px}" +
-    "[data-etat=connecte] .b27-point{background:var(--primaire,#7da32f);border-color:var(--primaire,#7da32f)}[data-etat=bloque] .b27-point{background:currentColor}";
+  // le bouton n'est qu'une icône (processeur et IA) : sa couleur dit l'état, et une pastille creuse (en attente) ou
+  // pleine (bloqué) le dit aussi sans la couleur ; le nom et l'explication se lisent au survol
+  const ICONE_PONT = '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M16 9v6"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><path d="M8 13h4"/><path d="M8 15v-4a2 2 0 0 1 4 0v4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+  const STYLE_PONT = ".btn.b27-pont,header .actions .btn.b27-pont{position:relative;width:32px;height:32px;padding:0;gap:0;justify-content:center;flex:none}" +
+    ".b27-point{display:none;position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%}" +
+    ".btn.b27-pont[data-etat=eteint]{color:var(--discret,#676e69)}" +
+    ".btn.b27-pont[data-etat=attente]{color:var(--moyenne,#b87a15);border-color:var(--moyenne,#b87a15);background:var(--moyenne-fond,#fdf3e2)}" +
+    "[data-etat=attente] .b27-point{display:block;background:var(--papier,#fff);border:2px solid var(--moyenne,#b87a15)}" +
+    ".btn.b27-pont[data-etat=connecte]{color:var(--sur-primaire,#fff);background:var(--primaire,#7da32f);border-color:var(--primaire,#7da32f)}" +
+    ".btn.b27-pont[data-etat=bloque]{color:var(--haute,#bc3f38);border-color:var(--haute,#bc3f38);background:var(--haute-fond,#fbeae8)}" +
+    "[data-etat=bloque] .b27-point{display:block;background:var(--haute,#bc3f38);border:2px solid var(--papier,#fff)}" +
+    ".btn.b27-pont:hover{filter:brightness(.96)}";
   function pontPage(o) {
     const base = `http://127.0.0.1:${o.port}`, memoire = o.outil + "_pilotage";
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -184,13 +194,13 @@
     const style = document.createElement("style");
     style.textContent = STYLE_PONT;
     document.head.appendChild(style);
-    o.bouton.innerHTML = '<span class="b27-point" aria-hidden="true"></span><span></span>';
+    o.bouton.innerHTML = ICONE_PONT + '<span class="b27-point" aria-hidden="true"></span>';
+    o.bouton.classList.add("b27-pont");
     o.bouton.hidden = false;
     const montrer = e => {
       etat = e;
       o.bouton.dataset.etat = e;
-      o.bouton.lastChild.textContent = ETATS_PONT[e][0];
-      o.bouton.title = ETATS_PONT[e][1];
+      o.bouton.title = `${ETATS_PONT[e][0]}. ${ETATS_PONT[e][1]}`;
       o.bouton.setAttribute("aria-label", ETATS_PONT[e][0]);
       o.bouton.setAttribute("aria-pressed", String(e !== "eteint"));
     };
