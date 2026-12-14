@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-14 (partie commune du pilotage par une IA)
+
+- Correction : le serveur MCP annonçait `cacheScope` "global", valeur que Claude Code refuse, et aucun outil ne se chargeait. Passé à "public".
+- La copie commune `src/pilotage_ia.js` porte aussi le pilotage de la page ouverte, construit pour les Gaines de ventilation ; il reste inactif ici (ni bouton ni connexion).
+- Tests passés ; commité et mis en ligne à la demande de Marius.
+
 ## 2026-11-29 (pilotage par une IA mis en commun)
 - Marius demande de mettre en commun le pilotage par une IA, que six calculettes avaient recopié de l'Eau froide.
 - Partie commune écrite : copie maîtresse `_modele/_outils/pilotage-ia/pilotage_ia.js` (avec son `LISEZMOI.md` et `copier.py`), copie identique `src/pilotage_ia.js` chargée par la page avant `src/api_ia.js` et par Node. Elle porte la forme publiée d'un outil, les actions de la page (lire, charger, restaurer, note), `window.B27` et la déclaration WebMCP, la boucle du serveur MCP (2026-07-28 et 2025-11-25), le client MCP des tests et le chemin de la copie maîtresse. Ce qui dépend du calcul reste dans `src/api_ia.js` (schéma, completer, passage au moteur, résumé, outils, description).

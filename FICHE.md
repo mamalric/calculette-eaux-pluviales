@@ -5,7 +5,7 @@ type: application
 statut: actif
 pitch: Eaux pluviales du bâtiment : gouttières, EEP, descentes et collecteurs jusqu'à la sortie VRD (NF DTU 60.11 P3).
 cree: 2026-11-29
-maj: 2026-11-29
+maj: 2026-12-14
 tags: [plomberie, eaux-pluviales, calculette, dtu-60.11]
 stack: HTML + CSS + JS vanilla, une seule page, sans build (comme la Calculette Eau froide)
 lancer: start.bat (sert le dossier sur http://localhost:8784) ; tests : node tests/test_dtu6011p3.js et node tests/test_ia.js
