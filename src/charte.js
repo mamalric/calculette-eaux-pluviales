@@ -68,7 +68,8 @@
     document.documentElement.dataset.theme = t;
     const b = $("btnTheme");
     if (!b) return;
-    b.innerHTML = ico(t === "dark" ? "soleil" : "lune", 16);
+    // le soleil et la lune sont posés l'un sur l'autre : la feuille de style fait tourner l'un dehors, l'autre dedans
+    if (!b.querySelector(".th-lune")) b.innerHTML = '<span class="th-soleil">' + ico("soleil", 16) + '</span><span class="th-lune">' + ico("lune", 16) + "</span>";
     b.title = t === "dark" ? "Passer en thème clair" : "Passer en thème sombre";
   }
   function initTheme() {
@@ -78,8 +79,20 @@
     const b = $("btnTheme");
     if (b) b.addEventListener("click", () => {
       const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      try { localStorage.setItem(CLE_THEME, n); } catch (e) { /* rien */ }
-      appliquerTheme(n);
+      const basculer = () => {
+        try { localStorage.setItem(CLE_THEME, n); } catch (e) { /* rien */ }
+        appliquerTheme(n);
+      };
+      // Comme dans la Bible technique : le nouveau thème s'ouvre en cercle depuis le bouton, là où le navigateur
+      // sait le faire et si le poste ne demande pas moins d'animations ; sinon il se pose d'un coup.
+      const calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || calme) { basculer(); return; }
+      const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const rayon = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      document.startViewTransition(basculer).ready.then(() => {
+        document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rayon}px at ${x}px ${y}px)`] },
+          { duration: 520, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" });
+      }).catch(() => { /* transition refusée : le thème est posé quand même */ });
     });
   }
 

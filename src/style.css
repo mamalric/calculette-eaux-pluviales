@@ -39,6 +39,13 @@ header .espace{flex:1}
 header .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .bouton-icone{background:transparent;border:1px solid var(--ligne);color:var(--encre-2);border-radius:var(--rayon-s);width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--vitesse),transform var(--vitesse);flex:none}
 .bouton-icone:hover{background:var(--papier-3)}
+/* bouton jour / nuit et son passage, repris de la Bible technique (charte.js ouvre le nouveau thème en cercle) */
+#btnTheme{position:relative}
+#btnTheme>span{position:absolute;display:grid;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s}
+#btnTheme>.th-soleil{opacity:0;transform:rotate(100deg) scale(.4)}
+[data-theme="dark"] #btnTheme>.th-soleil{opacity:1;transform:none}
+[data-theme="dark"] #btnTheme>.th-lune{opacity:0;transform:rotate(-100deg) scale(.4)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .bouton-icone.petit{width:26px;height:26px;border-color:transparent}
 .bouton-icone.petit:hover{transform:none;border-color:var(--ligne)}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--primaire);color:var(--sur-primaire);border:1px solid var(--primaire);border-radius:var(--rayon-s);padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;font-weight:600;transition:filter var(--vitesse),background-color var(--vitesse),transform var(--vitesse);white-space:nowrap}
